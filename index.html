@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 05 — محاكي معمارية الحاسوب | Computer Architecture Simulator</title>
+<meta name="description" content="LAB 05 Computer Architecture Simulator — MURTAZA ENGINEERING &amp; TECHNOLOGY LABS. CPU/ALU/cache/pipeline/branch prediction/logic gates simulator by Developer Mortada.">
+<style>
+:root{--bg:#070d1a;--bg2:#0b1424;--card:rgba(17,28,48,.82);--card2:rgba(13,22,40,.92);--line:rgba(94,234,212,.22);--txt:#e8f4ff;--mut:#9db4cc;--em:#2ee6a8;--ice:#7dd3fc;--vio:#c084fc;--red:#ff3b4e;--amb:#fbbf24;--rad:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 600px at 85% -10%,rgba(192,132,252,.20),transparent 60%),radial-gradient(1000px 700px at 0% 0%,rgba(46,230,168,.14),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2) 60%,#060b16);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:14px 14px 90px}
+a{color:var(--ice)}
+header.hero{border:1px solid var(--line);border-radius:24px;padding:26px 22px;background:linear-gradient(145deg,rgba(20,36,64,.9),rgba(10,18,34,.92));box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);position:relative;overflow:hidden}
+.hero .brand{letter-spacing:.14em;font-size:.78rem;color:var(--em);font-weight:700}
+.hero h1{margin:.25rem 0 .3rem;font-size:clamp(1.7rem,5.4vw,3rem);line-height:1.2;background:linear-gradient(90deg,#a7f3d0,var(--ice),var(--vio),#a7f3d0);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 7s linear infinite}
+@keyframes flow{to{background-position:220% 0}}
+.hero p{color:var(--mut);max-width:75ch;margin:.4rem 0}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 12px;margin:3px 2px;font-size:.82rem;color:var(--ice);background:rgba(125,211,252,.08)}
+.badge.warn{color:var(--amb);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.07)}
+.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+nav.anchors{display:flex;flex-wrap:wrap;gap:6px}
+nav.anchors a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:.88rem;background:rgba(13,22,40,.8);transition:transform .18s,border-color .18s}
+nav.anchors a:hover{transform:translateY(-2px);border-color:var(--em)}
+.btn{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:8px 16px;background:linear-gradient(135deg,rgba(46,230,168,.22),rgba(125,211,252,.16));color:var(--txt);font:inherit;font-weight:600;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(46,230,168,.25)}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:linear-gradient(135deg,rgba(192,132,252,.25),rgba(125,211,252,.14))}
+.btn.danger{background:linear-gradient(135deg,rgba(255,59,78,.3),rgba(251,191,36,.15))}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+section{margin-top:22px;border:1px solid var(--line);border-radius:var(--rad);padding:20px;background:var(--card);box-shadow:0 12px 36px rgba(0,0,0,.35)}
+section h2{margin:0 0 6px;font-size:clamp(1.25rem,3.6vw,1.7rem);color:#d9fbe9}
+section h3{color:var(--ice);margin:16px 0 6px}
+.sub{color:var(--mut);margin:0 0 12px;max-width:82ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:14px 0}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:12px 10px;background:linear-gradient(160deg,rgba(24,42,72,.9),rgba(10,18,34,.9));text-align:center;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--em),var(--ice),var(--vio));background-size:200% 100%;animation:flow 5s linear infinite}
+.kpi .v{font-size:1.45rem;font-weight:800;color:#eafff5;font-variant-numeric:tabular-nums;word-break:break-word}
+.kpi .k{font-size:.78rem;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+.panel{border:1px solid rgba(125,211,252,.18);border-radius:14px;padding:14px;background:var(--card2);min-width:0}
+label{display:block;font-size:.88rem;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;background:#0a1426;color:var(--txt);border:1px solid rgba(125,211,252,.3);border-radius:10px;padding:9px 11px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(46,230,168,.55);outline-offset:1px}
+textarea{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;min-height:120px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.row .btn{flex:0 1 auto}
+.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:embed}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid rgba(125,211,252,.16);padding:6px 8px;text-align:center;font-variant-numeric:tabular-nums}
+th{background:rgba(46,230,168,.1);color:#d9fbe9}
+.scrollx{overflow-x:auto;max-width:100%;border-radius:10px}
+.log{background:#060d1a;border:1px solid rgba(94,234,212,.2);border-radius:12px;padding:10px 14px;max-height:210px;overflow:auto;font-size:.88rem}
+.log div{padding:2px 0;border-bottom:1px dashed rgba(157,180,204,.14)}
+.log .t{color:var(--em);font-family:ui-monospace,monospace;font-size:.8rem}
+.err{color:#fda4af}.ok{color:var(--em)}.warn-t{color:var(--amb)}
+.regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.reg{border:1px solid rgba(192,132,252,.35);border-radius:12px;padding:8px;text-align:center;background:rgba(192,132,252,.07);transition:box-shadow .3s,border-color .3s}
+.reg.changed{border-color:var(--em);box-shadow:0 0 16px rgba(46,230,168,.55)}
+.reg .rn{color:var(--vio);font-weight:700;font-size:.82rem}
+.reg .rv{font-family:ui-monospace,monospace;font-size:1.05rem}
+.flags{display:flex;gap:8px;flex-wrap:wrap}
+.flag{border:1px solid var(--line);border-radius:10px;padding:5px 14px;font-family:ui-monospace,monospace}
+.flag.on{background:rgba(46,230,168,.22);color:#d9fbe9;border-color:var(--em);box-shadow:0 0 12px rgba(46,230,168,.4)}
+.phases{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.phase{flex:1 1 90px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px 6px;color:var(--mut);transition:all .25s;font-weight:700}
+.phase.active{background:linear-gradient(135deg,rgba(46,230,168,.35),rgba(125,211,252,.25));color:#fff;border-color:var(--em);box-shadow:0 0 18px rgba(46,230,168,.5);transform:translateY(-3px)}
+.memgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:5px;font-family:ui-monospace,monospace;font-size:.76rem}
+.memcell{border:1px solid rgba(125,211,252,.16);border-radius:8px;padding:4px 2px;text-align:center;background:rgba(10,20,38,.7)}
+.memcell.pc{border-color:var(--amb);box-shadow:0 0 10px rgba(251,191,36,.5);color:#fef3c7}
+.memcell.sp{border-color:var(--vio);color:#e9d5ff}
+.memcell .a{display:block;color:var(--mut);font-size:.68rem}
+code{background:rgba(125,211,252,.12);border-radius:6px;padding:1px 6px;font-family:ui-monospace,monospace}
+.eq{border-inline-start:4px solid var(--em);background:rgba(46,230,168,.06);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0}
+[dir="ltr"] .eq{border-radius:12px 0 0 12px}
+canvas.chart{width:100%;height:220px;display:block;background:#060d1a;border:1px solid rgba(94,234,212,.2);border-radius:12px}
+.pipe td.stg{font-weight:800;font-size:.78rem}
+.pipe td.IF{background:rgba(125,211,252,.3)}.pipe td.ID{background:rgba(192,132,252,.3)}
+.pipe td.EX{background:rgba(46,230,168,.35)}.pipe td.MEM{background:rgba(251,191,36,.3)}.pipe td.WB{background:rgba(255,59,78,.28)}
+.pipe td.stall{background:repeating-linear-gradient(45deg,rgba(255,59,78,.25) 0 6px,transparent 6px 12px);color:#fda4af;font-size:.72rem}
+.kmap td.one{background:rgba(46,230,168,.3);font-weight:800}
+.lamp{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:inline-block;vertical-align:middle;background:#12203a;transition:all .25s}
+.lamp.on{background:radial-gradient(circle at 35% 35%,#d1fae5,var(--em));box-shadow:0 0 22px rgba(46,230,168,.8)}
+footer{margin-top:26px;border:1px solid var(--line);border-radius:var(--rad);padding:20px;background:var(--card);text-align:center;color:var(--mut)}
+footer a{margin:0 6px}
+/* Sabouna */
+#fab{position:fixed;inset-inline-end:18px;bottom:18px;width:66px;height:66px;border-radius:50%;border:none;cursor:pointer;z-index:60;background:radial-gradient(circle at 32% 28%,#ffb3ba,#ff3b4e 45%,#b3001b 90%);box-shadow:0 12px 30px rgba(255,59,78,.5),inset 0 -8px 16px rgba(0,0,0,.35);transition:transform .2s}
+#fab:hover{transform:scale(1.08)}
+#fab .eye{position:absolute;top:22px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+#fab .eye.l{inset-inline-start:14px}#fab .eye.r{inset-inline-end:14px}
+#fab .pupil{position:absolute;left:50%;top:50%;width:7px;height:9px;margin:-4.5px 0 0 -3.5px;background:#141414;border-radius:50%;transition:transform .08s linear}
+#panel{position:fixed;inset-inline-end:18px;bottom:96px;width:min(380px,calc(100vw - 24px));max-height:min(560px,calc(100dvh - 120px));z-index:61;display:none;flex-direction:column;border:1px solid rgba(255,59,78,.45);border-radius:20px;background:rgba(10,17,32,.97);box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden}
+#panel.open{display:flex;animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+#panel .ph{padding:13px 16px;background:linear-gradient(135deg,rgba(255,59,78,.35),rgba(192,132,252,.2));font-weight:800;display:flex;justify-content:space-between;align-items:center}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:160px}
+.msg{max-width:88%;padding:9px 13px;border-radius:15px;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(46,230,168,.13);border:1px solid rgba(46,230,168,.3);align-self:flex-start}
+.msg.me{background:rgba(125,211,252,.16);border:1px solid rgba(125,211,252,.35);align-self:flex-end}
+#quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#quick button{cursor:pointer;border:1px solid var(--line);background:rgba(13,22,40,.9);color:var(--ice);border-radius:999px;padding:5px 11px;font:inherit;font-size:.82rem}
+#ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#ask input{flex:1}
+@media (max-width:480px){.wrap{padding:10px 8px 90px}section{padding:15px 12px}.kpi .v{font-size:1.15rem}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}html{scroll-behavior:auto}}
+
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — حركة محسوسة فوراً على الهاتف بدون لمس ===== */
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mz-spin{to{--mz-ang:360deg}}
+@keyframes mz-flow{to{background-position:200% 50%}}
+@keyframes mz-glowpulse{0%,100%{box-shadow:0 0 0 1px rgba(56,225,255,.25),0 8px 32px rgba(0,0,0,.35),0 0 22px rgba(52,255,178,.10)}50%{box-shadow:0 0 0 1px rgba(138,125,255,.45),0 8px 32px rgba(0,0,0,.35),0 0 34px rgba(56,225,255,.28)}}
+@keyframes mz-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes mz-pulse-ic{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(56,225,255,.4))}50%{transform:scale(1.14);filter:drop-shadow(0 0 9px rgba(52,255,178,.85))}}
+@keyframes mz-shine{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes mz-kenburns{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.12) translate(-1.5%,1.5%)}}
+@keyframes mz-barflow{to{background-position:200% 0}}
+.mz-scene{position:relative;height:300px;max-width:1180px;margin:16px auto 8px;border-radius:26px;overflow:hidden;
+ background:radial-gradient(120% 160% at 50% 0%,rgba(20,60,110,.55),rgba(4,10,26,.92) 65%);
+ border:1px solid rgba(56,225,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 44px rgba(56,225,255,.18),inset 0 0 60px rgba(138,125,255,.12)}
+.mz-scene::before{content:"";position:absolute;inset:-2px;border-radius:28px;padding:2px;pointer-events:none;
+ background:conic-gradient(from var(--mz-ang),#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ animation:mz-spin 6s linear infinite}
+.mz-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.mz-scene .mz-cap{position:absolute;bottom:12px;inset-inline:0;text-align:center;font-weight:900;letter-spacing:.16em;
+ font-size:.8rem;color:#c9f6ff;text-shadow:0 0 14px rgba(56,225,255,.9);pointer-events:none}
+@media(max-width:640px){.mz-scene{height:270px;margin-inline:10px}}
+h1{background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+ animation:mz-flow 7s linear infinite;filter:drop-shadow(0 0 16px rgba(56,225,255,.35))}
+.card,.kpi,.tile,.panel,.stat,.glass{position:relative;overflow:hidden;animation:mz-glowpulse 9s ease-in-out infinite}
+.card:nth-child(3n),.kpi:nth-child(3n){animation-delay:1.2s}.card:nth-child(3n+1),.kpi:nth-child(3n+1){animation-delay:2.4s}
+.card::before,.kpi::before,.panel::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 5s linear infinite}
+.ic,svg.ic,.icon{animation:mz-float 3.6s ease-in-out infinite;transform-origin:center}
+.card .ic,.kpi .ic{animation:mz-pulse-ic 3s ease-in-out infinite}
+h2{position:relative}
+h2::after{content:"";display:block;height:3px;width:min(220px,60%);margin-top:8px;border-radius:3px;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 4s linear infinite}
+button,.btn,.act{position:relative;overflow:hidden}
+button::after,.btn::after,.act::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:0;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:mz-shine 7s ease-in-out infinite}
+img{animation:mz-kenburns 14s ease-in-out infinite alternate}
+.mz-particles{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.55;filter:saturate(1.7) brightness(1.6)}
+@media(prefers-reduced-motion:reduce){.mz-scene::before,h1,.card,.kpi,.tile,.panel,.stat,.glass,.ic,svg.ic,.icon,
+ h2::after,button::after,.btn::after,.act::after,img,.card::before,.kpi::before,.panel::before{animation:none!important}
+ .mz-particles{display:none}}
+
+
+/* LAB05 fix pack: stale/default banners, pipeline cells, touch targets, icons */
+.stale-note{border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.10);color:#fde68a;border-radius:10px;padding:7px 11px;margin:8px 0;font-size:.88rem}
+.default-note{color:var(--amb);font-size:.82rem;margin:4px 0}
+.pipe td.flush{background:repeating-linear-gradient(45deg,rgba(251,191,36,.30) 0 6px,transparent 6px 12px);color:#fde68a;font-size:.72rem}
+.pipe td.hold{background:rgba(157,180,204,.16);color:#c7d8ea;font-size:.72rem}
+nav.anchors a{min-height:40px;display:inline-flex;align-items:center}
+.btn{min-height:40px}
+#quick button{min-height:40px}
+#ask{flex-shrink:0}
+#msgs{min-height:90px}
+svg.ic{width:20px;height:20px;vertical-align:-4px;margin-inline-end:7px;color:var(--em)}
+.kpi svg.ic{width:18px;height:18px;margin:0 auto 2px;display:block}
+.scrollx:focus{outline:2px solid rgba(46,230,168,.6);outline-offset:2px}
+.btn:nth-of-type(2n)::after{animation-delay:1.7s}.btn:nth-of-type(3n)::after{animation-delay:3.1s}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar">
+  <span class="badge">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 05</span>
+  <button class="btn alt" id="langBtn" type="button">English</button>
+</div>
+<header class="hero">
+  <div class="brand">LAB 05 · COMPUTER ARCHITECTURE</div>
+  <h1 data-i18n="title"></h1>
+  <p data-i18n="heroP"></p>
+  <div>
+    <span class="badge" data-i18n="bDev"></span>
+    <span class="badge">Developer: MURTAZA</span>
+    <span class="badge warn" data-i18n="bModel"></span>
+    <span class="badge" data-i18n="bSynth"></span>
+  </div>
+  <nav class="anchors" style="margin-top:14px">
+    <a href="#dash" data-i18n="nDash"></a><a href="#cpu" data-i18n="nCpu"></a><a href="#cache" data-i18n="nCache"></a>
+    <a href="#pipe" data-i18n="nPipe"></a><a href="#branch" data-i18n="nBranch"></a><a href="#logic" data-i18n="nLogic"></a>
+    <a href="#conv" data-i18n="nConv"></a><a href="#theory" data-i18n="nTheory"></a>
+  </nav>
+</header>
+
+<section id="dash">
+  <h2 data-i18n="dashT"></h2>
+  <p class="sub" data-i18n="dashP"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="panel"><h3 data-i18n="chartT"></h3><canvas class="chart" role="img" aria-label="Dashboard chart" id="dashChart" width="640" height="220"></canvas>
+      <p class="sub" data-i18n="chartP"></p></div>
+    <div class="panel"><h3 data-i18n="logT"></h3><div class="log" id="eventLog" aria-live="polite"></div></div>
+  </div>
+  <div class="row">
+    <label style="margin:0" data-i18n="freqL" for="freqMHz"></label>
+    <input id="freqMHz" type="number" min="1" max="10000" step="1" value="100" style="width:120px">
+    <button class="btn" id="expTrace" type="button" data-i18n="expTrace"></button>
+    <button class="btn alt" id="expAll" type="button" data-i18n="expAll"></button>
+  </div>
+</section>
+
+<section id="cpu">
+  <h2 data-i18n="cpuT"></h2>
+  <p class="sub" data-i18n="cpuP"></p>
+  <div class="phases" id="phases">
+    <div class="phase" data-ph="F">Fetch</div><div class="phase" data-ph="D">Decode</div><div class="phase" data-ph="E">Execute</div>
+  </div>
+  <p class="mono" id="curInstr" style="min-height:1.6em"></p>
+  <div class="grid2">
+    <div class="panel">
+      <h3 data-i18n="asmT"></h3>
+      <label data-i18n="sampleL" for="sampleSel"></label>
+      <select id="sampleSel">
+        <option value="fib" data-i18n="sFib"></option>
+        <option value="mul" data-i18n="sMul"></option>
+        <option value="bubble" data-i18n="sBubble"></option>
+        <option value="stack" data-i18n="sStack"></option>
+      </select>
+      <label data-i18n="codeL" for="asmCode"></label>
+      <textarea id="asmCode" rows="16" spellcheck="false"></textarea>
+      <div class="row">
+        <button class="btn" id="assembleBtn" type="button" data-i18n="assemble"></button>
+        <button class="btn alt" id="stepBtn" type="button" data-i18n="step"></button>
+        <button class="btn alt" id="runBtn" type="button" data-i18n="run"></button>
+        <button class="btn danger" id="resetBtn" type="button" data-i18n="reset"></button>
+      </div>
+      <div class="row">
+        <label style="margin:0" data-i18n="speedL" for="speed"></label>
+        <input id="speed" type="range" min="1" max="60" value="8" style="width:150px">
+        <span class="mono" id="speedOut"></span>
+        <label style="margin:0" data-i18n="maxStepsL" for="maxSteps"></label>
+        <input id="maxSteps" type="number" min="10" max="1000000" value="100000" style="width:110px">
+      </div>
+      <p id="asmMsg" aria-live="polite"></p>
+      <h3 data-i18n="binT"></h3>
+      <div class="scrollx" tabindex="0"><table id="binTable"></table></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="regsT"></h3>
+      <div class="regs" id="regs"></div>
+      <h3 data-i18n="flagsT"></h3>
+      <div class="flags" id="flags"></div>
+      <p class="mono" id="pcsp"></p>
+      <h3 data-i18n="memT"></h3>
+      <div class="row">
+        <label style="margin:0" data-i18n="memFromL" for="memFrom"></label>
+        <input id="memFrom" type="number" min="0" max="192" step="64" value="0" style="width:90px">
+        <button class="btn alt" id="memShow" type="button" data-i18n="show"></button>
+      </div>
+      <div class="memgrid" id="memGrid"></div>
+      <h3 data-i18n="traceT"></h3>
+      <div class="log" id="traceLog"></div>
+    </div>
+  </div>
+  <h3 data-i18n="isaT"></h3>
+  <p class="sub" data-i18n="isaP"></p>
+  <div class="scrollx" tabindex="0"><table id="isaTable"></table></div>
+</section>
+
+<section id="cache">
+  <h2 data-i18n="cacheT"></h2>
+  <p class="sub" data-i18n="cacheP"></p>
+  <div class="grid">
+    <div class="panel">
+      <h3 data-i18n="cacheCfg"></h3>
+      <label data-i18n="cLines" for="cLines"></label>
+      <select id="cLines"><option>8</option><option selected>16</option><option>32</option><option>64</option><option>128</option></select>
+      <label data-i18n="cBlock" for="cBlock"></label>
+      <select id="cBlock"><option>1</option><option selected>2</option><option>4</option><option>8</option><option>16</option></select>
+      <label data-i18n="cAssoc" for="cAssoc"></label>
+      <select id="cAssoc"><option>1</option><option selected>2</option><option>4</option><option>8</option></select>
+      <label data-i18n="cPolicy" for="cPolicy"></label>
+      <select id="cPolicy"><option value="LRU">LRU</option><option value="FIFO">FIFO</option><option value="RANDOM" data-i18n="cRandom"></option></select>
+      <label data-i18n="cSeed" for="cSeed"></label>
+      <input id="cSeed" type="number" value="42">
+      <label data-i18n="cHitT" for="cHitTime"></label>
+      <input id="cHitTime" type="number" min="0" step="0.5" value="1">
+      <label data-i18n="cMissP" for="cMissPen"></label>
+      <input id="cMissPen" type="number" min="0" step="1" value="50">
+    </div>
+    <div class="panel">
+      <h3 data-i18n="cacheSrc"></h3>
+      <label data-i18n="cAddrsL" for="cAddrs"></label>
+      <textarea id="cAddrs" rows="5" spellcheck="false">0, 2, 4, 0, 16, 2, 32, 0, 4, 48, 16, 2</textarea>
+      <div class="row">
+        <button class="btn" id="cRunList" type="button" data-i18n="cRunList"></button>
+        <button class="btn alt" id="cRunTrace" type="button" data-i18n="cRunTrace"></button>
+      </div>
+      <label data-i18n="cGenL" for="cGenKind"></label>
+      <select id="cGenKind">
+        <option value="seq" data-i18n="cSeq"></option>
+        <option value="rand" data-i18n="cRand"></option>
+        <option value="loop" data-i18n="cLoop"></option>
+      </select>
+      <div class="row">
+        <label style="margin:0" data-i18n="cCount" for="cCount"></label>
+        <input id="cCount" type="number" min="1" max="5000" value="128" style="width:100px">
+        <button class="btn alt" id="cRunGen" type="button" data-i18n="cRunGen"></button>
+      </div>
+      <p class="sub" data-i18n="cSynthNote"></p>
+      <p id="cMsg" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="expCache" type="button" data-i18n="expCache"></button></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="cacheRes"></h3>
+      <div id="cStats"></div>
+      <canvas class="chart" role="img" aria-label="Cache hits and misses chart" id="cacheChart" width="520" height="200" style="height:190px"></canvas>
+    </div>
+  </div>
+  <h3 data-i18n="cacheSets"></h3>
+  <div class="scrollx" tabindex="0"><table id="cSetsTable"></table></div>
+  <h3 data-i18n="cacheLogT"></h3>
+  <div class="log" id="cLog"></div>
+</section>
+
+<section id="pipe">
+  <h2 data-i18n="pipeT"></h2>
+  <p class="sub" data-i18n="pipeP"></p>
+  <div class="grid2">
+    <div class="panel">
+      <label data-i18n="pipeSrcL" for="pipeCode"></label>
+      <textarea id="pipeCode" rows="9" spellcheck="false">LOAD R1, [100]
+ADD R2, R1, R1
+ADD R3, R2, R1
+SUB R4, R3, R2
+STORE R4, [101]
+ADD R5, R0, R0
+JZ done
+ADD R6, R5, R5
+done: HALT</textarea>
+      <div class="row">
+        <button class="btn" id="pipeRun" type="button" data-i18n="pipeRun"></button>
+        <button class="btn alt" id="pipeFromCpu" type="button" data-i18n="pipeFromCpu"></button>
+        <label style="margin:0" for="brSeq"><input type="checkbox" id="pipeFwd" checked style="width:auto"> <span data-i18n="pipeFwdL"></span></label>
+      </div>
+      <p id="pipeMsg" aria-live="polite"></p>
+      <div id="pipeStats"></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="pipeCmpT"></h3>
+      <canvas class="chart" role="img" aria-label="Pipeline comparison chart" id="pipeChart" width="520" height="200" style="height:190px"></canvas>
+      <p class="sub" data-i18n="pipeNote"></p>
+    </div>
+  </div>
+  <h3 data-i18n="pipeDiagT"></h3>
+  <div class="scrollx" tabindex="0"><table class="pipe" id="pipeTable"></table></div>
+</section>
+
+<section id="branch">
+  <h2 data-i18n="brT"></h2>
+  <p class="sub" data-i18n="brP"></p>
+  <div class="grid2">
+    <div class="panel">
+      <label data-i18n="brSeqL"></label>
+      <textarea id="brSeq" rows="4" spellcheck="false">TTTTNTTTTNTTTTNTTTNTTTTN</textarea>
+      <div class="row">
+        <button class="btn" id="brRun" type="button" data-i18n="brRun"></button>
+        <button class="btn alt" id="brFromCpu" type="button" data-i18n="brFromCpu"></button>
+      </div>
+      <label data-i18n="brGenL" for="brGenKind"></label>
+      <select id="brGenKind">
+        <option value="biased" data-i18n="brBiased"></option>
+        <option value="alt" data-i18n="brAlt"></option>
+        <option value="loop" data-i18n="brLoop"></option>
+      </select>
+      <div class="row">
+        <label style="margin:0" data-i18n="brCount" for="brCount"></label>
+        <input id="brCount" type="number" min="4" max="2000" value="100" style="width:100px">
+        <label style="margin:0" data-i18n="brSeed" for="brSeed"></label>
+        <input id="brSeed" type="number" value="7" style="width:90px">
+        <button class="btn alt" id="brGen" type="button" data-i18n="brGenBtn"></button>
+      </div>
+      <p class="sub" data-i18n="brSynthNote"></p>
+      <p id="brMsg" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="expBranch" type="button" data-i18n="expBranch"></button></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="brResT"></h3>
+      <div class="scrollx" tabindex="0"><table id="brTable"></table></div>
+      <canvas class="chart" role="img" aria-label="Branch predictor accuracy chart" id="brChart" width="520" height="200" style="height:190px;margin-top:10px"></canvas>
+    </div>
+  </div>
+</section>
+
+<section id="logic">
+  <h2 data-i18n="logicT"></h2>
+  <p class="sub" data-i18n="logicP"></p>
+  <div class="grid2">
+    <div class="panel">
+      <label data-i18n="exprL" for="expr1"></label>
+      <input id="expr1" class="mono" value="(A &amp; B) | (!C ^ D)" spellcheck="false">
+      <label data-i18n="expr2L" for="expr2"></label>
+      <input id="expr2" class="mono" value="!( !A | !B ) | !(C ^ D)" spellcheck="false">
+      <div class="row"><button class="btn" id="logicRun" type="button" data-i18n="logicRun"></button></div>
+      <p id="logicMsg" aria-live="polite"></p>
+      <div id="logicOut"></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="gateT"></h3>
+      <label data-i18n="gateSelL" for="gateSel"></label>
+      <select id="gateSel"><option>AND</option><option>OR</option><option>XOR</option><option>NAND</option><option>NOR</option><option>NOT</option></select>
+      <div class="row">
+        <button class="btn alt mono" id="gateA" type="button">A = 0</button>
+        <button class="btn alt mono" id="gateB" type="button">B = 1</button>
+        <span class="lamp" id="gateLamp"></span>
+        <strong class="mono" id="gateOut"></strong>
+      </div>
+      <svg id="gateSvg" viewBox="0 0 320 150" width="100%" height="150" role="img" aria-label="Logic gate"></svg>
+      <h3 data-i18n="kmapT"></h3>
+      <div id="kmapOut"></div>
+    </div>
+  </div>
+  <h3 data-i18n="ttT"></h3>
+  <div class="scrollx" tabindex="0"><table id="ttTable"></table></div>
+</section>
+
+<section id="conv">
+  <h2 data-i18n="convT"></h2>
+  <p class="sub" data-i18n="convP"></p>
+  <div class="grid">
+    <div class="panel">
+      <label data-i18n="convInL" for="convIn"></label>
+      <input id="convIn" class="mono" value="-42" spellcheck="false">
+      <label data-i18n="convBaseL" for="convBase"></label>
+      <select id="convBase"><option value="10" data-i18n="baseDec"></option><option value="16" data-i18n="baseHex"></option><option value="2" data-i18n="baseBin"></option></select>
+      <label data-i18n="convBitsL" for="convBits"></label>
+      <select id="convBits"><option>8</option><option selected>16</option><option>32</option></select>
+      <div class="row"><button class="btn" id="convRun" type="button" data-i18n="convRun"></button></div>
+      <p id="convMsg" aria-live="polite"></p>
+      <div id="convOut" class="mono"></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="ieeeT"></h3>
+      <label data-i18n="ieeeInL" for="ieeeIn"></label>
+      <input id="ieeeIn" class="mono" value="-12.375" spellcheck="false">
+      <div class="row"><button class="btn" id="ieeeRun" type="button" data-i18n="ieeeRun"></button></div>
+      <p id="ieeeMsg" aria-live="polite"></p>
+      <div id="ieeeOut" class="mono"></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="amdT"></h3>
+      <label data-i18n="amdFL" for="amdF"></label>
+      <input id="amdF" type="range" min="0" max="100" value="80">
+      <label data-i18n="amdSL" for="amdS"></label>
+      <input id="amdS" type="range" min="1" max="100" value="10">
+      <p class="mono" id="amdOut"></p>
+      <canvas class="chart" role="img" aria-label="Amdahl speedup chart" id="amdChart" width="520" height="180" style="height:170px"></canvas>
+    </div>
+  </div>
+</section>
+
+<section id="theory">
+  <h2 data-i18n="theoryT"></h2>
+  <div id="theoryBody"></div>
+</section>
+
+<footer>
+  <p><strong data-i18n="footDev"></strong> · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 05</p>
+  <p data-i18n="footLinks"></p>
+  <p>
+    <a href="https://murtaza-omr.github.io/lab-computer-architecture/" target="_blank" rel="noopener" data-i18n="lnkPreview"></a>·
+    <a href="https://github.com/Murtaza-omr/lab-computer-architecture" target="_blank" rel="noopener" data-i18n="lnkRepo"></a>·
+    <a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" target="_blank" rel="noopener" data-i18n="lnkLabs"></a>·
+    <a href="https://murtaza-omr.github.io/" target="_blank" rel="noopener" data-i18n="lnkPlatform"></a>
+  </p>
+  <p><span data-i18n="contact"></span>:
+    <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a>·
+    <a href="tel:+17633422732" dir="ltr">+17633422732</a>·
+    <a href="tel:+447576061496" dir="ltr">+447576061496</a>
+  </p>
+</footer>
+</div>
+
+<button id="fab" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="panel" aria-haspopup="dialog">
+  <span class="eye l"><span class="pupil"></span></span>
+  <span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="panel" role="dialog" aria-label="Sabouna AI">
+  <div class="ph"><span data-i18n="assistant"></span><button class="btn danger" id="panelClose" type="button" aria-label="Close">✕</button></div>
+  <div id="msgs" aria-live="polite"></div>
+  <div id="quick"></div>
+  <form id="ask"><input id="qin" autocomplete="off" aria-label="Sabouna AI question"><button class="btn" id="sendBtn" type="submit" data-i18n="send"></button></form>
+</div>
+
+<script>
+"use strict";
+/* ================= CORE LOGIC (pure, node-testable) ================= */
+function mulberry32(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var OPS=["NOP","LOAD","STORE","MOV","ADD","SUB","AND","OR","XOR","NOT","SHL","SHR","CMP","ADDI","JMP","JZ","JNZ","CALL","RET","PUSH","POP","HALT","JC","JNC"];
+var OPC={};OPS.forEach(function(o,i){OPC[o]=i;});
+var MEM_WORDS=256;
+function s16(v){v&=0xFFFF;return v>32767?v-65536:v;}
+function hex(v,n){var s=(v>>>0).toString(16).toUpperCase();while(s.length<(n||4))s="0"+s;return "0x"+s;}
+function bin16(v){var s=(v&0xFFFF).toString(2);while(s.length<16)s="0"+s;return s.replace(/(.{4})/g,"$1 ").trim();}
+/* Assembler: two passes. Returns {ok, words:[{addr,word,text,line}], labels, errors:[{line,msg}], instrs:[decoded static list]} */
+function parseNum(tok,labels){
+  tok=String(tok).trim();
+  if(labels&&Object.prototype.hasOwnProperty.call(labels,tok))return labels[tok];
+  var neg=false;if(tok.charAt(0)==="-"){neg=true;tok=tok.slice(1);}else if(tok.charAt(0)==="+")tok=tok.slice(1);
+  var v=null;
+  if(/^0[xX][0-9a-fA-F]+$/.test(tok))v=parseInt(tok.slice(2),16);
+  else if(/^0[bB][01]+$/.test(tok))v=parseInt(tok.slice(2),2);
+  else if(/^[0-9]+$/.test(tok))v=parseInt(tok,10);
+  if(v===null)return null;
+  return neg?-v:v;
+}
+function regNum(tok){var m=/^R([0-7])$/i.exec(String(tok).trim());return m?parseInt(m[1],10):null;}
+function splitOps(s){ /* split by commas not inside brackets */
+  var out=[],cur="",depth=0;
+  for(var i=0;i<s.length;i++){var c=s.charAt(i);if(c==="[")depth++;if(c==="]")depth--;
+    if(c===","&&depth===0){out.push(cur.trim());cur="";}else cur+=c;}
+  if(cur.trim()!=="")out.push(cur.trim());
+  return out;
+}
+function assemble(src){
+  /* Encoding note (clean fix for the offset -2 collision): register+offset
+     LOAD/STORE use imm5 as the signed offset -16..15 (so -2 = imm5 30 is a
+     plain offset). Absolute LOAD/STORE instead use extension opcodes
+     24 (LOAD-abs) / 25 (STORE-abs) with a second address word, so no imm5
+     value is ever an absolute-address marker. MOV #imm16 keeps imm5=31 as
+     its marker (register MOV encodes imm5=0, so no collision there). */
+  var lines=String(src).split(/\r?\n/),labels=Object.create(null),items=[],errors=[],addr=0,i,errTotal=0,overflow=false;
+  function pushErr(line,msg){errTotal++;if(errors.length<100)errors.push({line:line,msg:msg});}
+  var REG_OFF=/^R[0-7]\s*(?:[+-]\s*[0-9]+)?$/i;
+  for(i=0;i<lines.length;i++){
+    if(overflow)break;
+    var raw=lines[i].replace(/;.*$/,"").replace(/#(?![0-9a-fA-FxXbB+-]).*$/,"").trim();
+    if(!raw)continue;
+    var lm=/^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)$/.exec(raw);
+    if(lm){if(Object.prototype.hasOwnProperty.call(labels,lm[1]))pushErr(i+1,"duplicate label '"+lm[1]+"'");
+      else labels[lm[1]]=addr;raw=lm[2].trim();if(!raw)continue;}
+    var parts=raw.split(/\s+/),mn=parts[0].toUpperCase(),rest=raw.slice(parts[0].length).trim();
+    if(mn===".WORD"||mn==="DW"){var vals=splitOps(rest);
+      if(addr+vals.length>MEM_WORDS){pushErr(i+1,".word data exceeds "+MEM_WORDS+" words of memory (stopped early)");overflow=true;break;}
+      items.push({line:i+1,addr:addr,mn:".WORD",rest:rest,text:raw});addr+=vals.length;continue;}
+    if(!(mn in OPC)){pushErr(i+1,"unknown instruction '"+parts[0]+"'");continue;}
+    var two=false,ops=splitOps(rest);
+    if(mn==="JMP"||mn==="JZ"||mn==="JNZ"||mn==="JC"||mn==="JNC"||mn==="CALL")two=true;
+    else if(mn==="MOV"&&ops.length===2&&regNum(ops[1])===null)two=true;
+    else if((mn==="LOAD"||mn==="STORE")&&ops.length===2&&/^\[.*\]$/.test(ops[1])&&!REG_OFF.test(ops[1].slice(1,-1).trim()))two=true;
+    if(addr+(two?2:1)>MEM_WORDS){pushErr(i+1,"program exceeds "+MEM_WORDS+" words of memory (stopped early)");overflow=true;break;}
+    items.push({line:i+1,addr:addr,mn:mn,rest:rest,text:raw,two:two});
+    addr+=two?2:1;
+  }
+  var words=[],instrs=[];
+  function err(it,m){pushErr(it.line,m);}
+  items.forEach(function(it){
+    if(it.mn===".WORD"){splitOps(it.rest).forEach(function(v,k){var n=parseNum(v,labels);
+      if(n===null)err(it,"bad .word value '"+v+"'");
+      else if(n<-32768||n>65535)err(it,".word value "+n+" out of range -32768..65535");
+      else words.push({addr:it.addr+k,word:n&0xFFFF,text:".word "+v,line:it.line,data:true});});return;}
+    var mn=it.mn,ops=splitOps(it.rest),op=OPC[mn],rd=0,rs=0,rt=0,imm5=0,second=null;
+    var dec={mn:mn,addr:it.addr,text:it.text,line:it.line,rd:null,srcs:[],
+      branch:(mn==="JMP"||mn==="JZ"||mn==="JNZ"||mn==="JC"||mn==="JNC"||mn==="CALL"||mn==="RET"),
+      load:(mn==="LOAD"||mn==="POP"),
+      setsZ:["MOV","LOAD","POP","ADD","SUB","AND","OR","XOR","NOT","SHL","SHR","CMP","ADDI"].indexOf(mn)>=0,
+      setsC:["ADD","SUB","AND","OR","XOR","NOT","SHL","SHR","CMP","ADDI"].indexOf(mn)>=0,
+      usesZ:(mn==="JZ"||mn==="JNZ"),usesC:(mn==="JC"||mn==="JNC")};
+    function need(n){if(ops.length!==n){err(it,mn+" expects "+n+" operand(s), got "+ops.length);return false;}return true;}
+    function R(tok){var r=regNum(tok);if(r===null)err(it,"expected register R0-R7, got '"+tok+"'");return r||0;}
+    if(mn==="NOP"||mn==="RET"||mn==="HALT"){if(it.rest)err(it,mn+" takes no operands");}
+    else if(mn==="PUSH"){if(need(1)){rs=R(ops[0]);dec.srcs=[rs];}}
+    else if(mn==="POP"){if(need(1)){rd=R(ops[0]);dec.rd=rd;}}
+    else if(mn==="NOT"){if(need(2)){rd=R(ops[0]);rs=R(ops[1]);dec.rd=rd;dec.srcs=[rs];}}
+    else if(mn==="CMP"){if(need(2)){rs=R(ops[0]);rt=R(ops[1]);dec.srcs=[rs,rt];}}
+    else if(["ADD","SUB","AND","OR","XOR"].indexOf(mn)>=0){if(need(3)){rd=R(ops[0]);rs=R(ops[1]);rt=R(ops[2]);dec.rd=rd;dec.srcs=[rs,rt];}}
+    else if(mn==="SHL"||mn==="SHR"){if(need(3)){rd=R(ops[0]);rs=R(ops[1]);var n=parseNum(ops[2].replace(/^#/,""),labels);
+      if(n===null||n<0||n>15)err(it,"shift amount must be 0-15");else imm5=n;dec.rd=rd;dec.srcs=[rs];dec.imm=imm5;}}
+    else if(mn==="ADDI"){if(need(2)){rd=R(ops[0]);var n2=parseNum(ops[1].replace(/^#/,""),labels);
+      if(n2===null||n2<-16||n2>15)err(it,"ADDI immediate must be -16..15");else imm5=n2&31;dec.rd=rd;dec.srcs=[rd];dec.imm=n2;}}
+    else if(mn==="MOV"){if(need(2)){rd=R(ops[0]);dec.rd=rd;var r2=regNum(ops[1]);
+      if(r2!==null){rs=r2;dec.srcs=[rs];}else{var n3=parseNum(ops[1].replace(/^#/,""),labels);
+        if(n3===null)err(it,"bad MOV immediate/label '"+ops[1]+"'");
+        else if(n3<-32768||n3>65535)err(it,"MOV immediate "+n3+" out of range -32768..65535");
+        else{second=n3&0xFFFF;dec.imm=n3;rs=0;imm5=31;}}}}
+    else if(mn==="LOAD"||mn==="STORE"){
+      if(need(2)){var reg=R(ops[0]);
+        if(mn==="LOAD"){rd=reg;dec.rd=rd;}else{rs=reg;dec.srcs=[rs];}
+        var m=/^\[(.*)\]$/.exec(ops[1].trim());
+        if(!m)err(it,mn+" address must be in [brackets]");
+        else{var inner=m[1].trim(),pm=/^(R[0-7])\s*(?:([+-])\s*([0-9]+))?$/i.exec(inner);
+          if(pm){var base=regNum(pm[1]);dec.srcs.push(base);
+            var off=pm[3]?(pm[2]==="-"?-1:1)*parseInt(pm[3],10):0;
+            if(off<-16||off>15)err(it,"offset must be -16..15");
+            if(mn==="LOAD"){rs=base;imm5=off&31;}else{rt=base;imm5=off&31;dec.memBase=base;}
+            dec.memMode="reg";dec.off=off;}
+          else{var n4=parseNum(inner,labels);
+            if(n4===null)err(it,"bad address '"+inner+"'");
+            else if(n4<0||n4>=MEM_WORDS)err(it,"address "+n4+" out of range 0-"+(MEM_WORDS-1));
+            else{second=n4;imm5=0;op=(mn==="LOAD"?24:25);dec.memMode="abs";dec.memAddr=n4;}}}}}
+    else if(mn==="JMP"||mn==="JZ"||mn==="JNZ"||mn==="JC"||mn==="JNC"||mn==="CALL"){if(need(1)){var n5=parseNum(ops[0],labels);
+      if(n5===null)err(it,"unknown label/address '"+ops[0]+"'");
+      else if(n5<0||n5>=MEM_WORDS)err(it,"target "+n5+" out of range 0-"+(MEM_WORDS-1));
+      else{second=n5;dec.target=n5;}}}
+    var word=((op&31)<<11)|((rd&7)<<8)|((rs&7)<<5);
+    if(["ADD","SUB","AND","OR","XOR","CMP"].indexOf(mn)>=0)word|=(rt&7)<<2;
+    else word|=(imm5&31);
+    if(mn==="STORE"&&dec.memMode==="reg")word=((op&31)<<11)|((rt&7)<<8)|((rs&7)<<5)|(imm5&31);
+    dec.word=word;dec.second=second;dec.size=second===null?1:2;
+    words.push({addr:it.addr,word:word,text:it.text,line:it.line});
+    if(second!==null)words.push({addr:it.addr+1,word:second,text:"  ↳ "+hex(second),line:it.line,ext:true});
+    instrs.push(dec);
+  });
+  if(!instrs.length&&!words.length&&errTotal===0)pushErr(1,"no instructions — the program is empty");
+  if(errTotal)return{ok:false,errors:errors,errorCount:errTotal,labels:labels,words:[],instrs:[]};
+  return{ok:true,errors:[],errorCount:0,labels:labels,words:words,instrs:instrs};
+}
+function decodeWord(word,second){
+  var op=(word>>11)&31,rd=(word>>8)&7,rs=(word>>5)&7,rt=(word>>2)&7,imm5=word&31;
+  var mn=OPS[op]||("OP"+op),memMode=null;
+  if(op===24){mn="LOAD";memMode="abs";}
+  if(op===25){mn="STORE";memMode="abs";}
+  var d={mn:mn,op:op,rd:rd,rs:rs,rt:rt,imm5:imm5,size:1,second:second,memMode:memMode};
+  if(mn==="JMP"||mn==="JZ"||mn==="JNZ"||mn==="JC"||mn==="JNC"||mn==="CALL")d.size=2;
+  if(mn==="MOV"&&imm5===31)d.size=2;
+  if(memMode==="abs")d.size=2;
+  if((mn==="LOAD"||mn==="STORE")&&!memMode)d.memMode="reg";
+  return d;
+}
+function newCPU(){return{regs:[0,0,0,0,0,0,0,0],mem:new Array(MEM_WORDS).fill(0),pc:0,sp:MEM_WORDS-1,
+  flags:{Z:0,N:0,C:0,V:0},cycles:0,instrs:0,halted:false,error:null,memTrace:[],branchTrace:[],trace:[],stackDepth:0,programEnd:0};}
+function setZN(cpu,v){cpu.flags.Z=(v&0xFFFF)===0?1:0;cpu.flags.N=(v&0x8000)?1:0;}
+function aluAdd(cpu,a,b,sub){
+  var r=sub?a-b:a+b,res=r&0xFFFF;
+  cpu.flags.C=sub?(a>=b?1:0):(r>0xFFFF?1:0);
+  var sa=(a>>15)&1,sb=(b>>15)&1,sr=(res>>15)&1;
+  cpu.flags.V=sub?(sa!==sb&&sr!==sa?1:0):(sa===sb&&sr!==sa?1:0);
+  setZN(cpu,res);return res;
+}
+var CYCLES={LOAD:3,STORE:3,CALL:2,RET:2,PUSH:2,POP:2};
+function execOne(cpu){ /* execute instruction at pc; returns description object */
+  if(cpu.halted)return{done:true,msg:"halted"};
+  if(cpu.pc<0||cpu.pc>=MEM_WORDS){cpu.halted=true;cpu.error="PC out of range: "+cpu.pc;return{pc:cpu.pc,mn:"—",word:0,note:cpu.error,changed:-1,cycles:cpu.cycles,done:true,msg:cpu.error};}
+  var pc0=cpu.pc,word=cpu.mem[pc0],second=cpu.mem[(pc0+1)%MEM_WORDS],d=decodeWord(word,second);
+  var next=pc0+d.size,mn=d.mn,note="",changed=-1;
+  function wr(r,v){cpu.regs[r]=v&0xFFFF;changed=r;}
+  function memAddr(){
+    if(d.memMode==="abs")return second&0xFF;
+    var off=d.imm5>15?d.imm5-32:d.imm5;
+    var base=(mn==="STORE")?cpu.regs[d.rd]:cpu.regs[d.rs];
+    return (base+off)&0xFF;
+  }
+  switch(mn){
+    case "NOP":break;
+    case "HALT":cpu.halted=true;note="HALT";break;
+    case "MOV":if(d.imm5===31)wr(d.rd,second);else wr(d.rd,cpu.regs[d.rs]);setZN(cpu,cpu.regs[d.rd]);break;
+    case "LOAD":{var a=memAddr();cpu.memTrace.push(a);wr(d.rd,cpu.mem[a]);setZN(cpu,cpu.regs[d.rd]);note="M["+a+"]="+cpu.mem[a];break;}
+    case "STORE":{var a2=memAddr();cpu.memTrace.push(a2);cpu.mem[a2]=cpu.regs[d.rs];note="M["+a2+"]←"+cpu.regs[d.rs];break;}
+    case "ADD":wr(d.rd,aluAdd(cpu,cpu.regs[d.rs],cpu.regs[d.rt],false));break;
+    case "SUB":wr(d.rd,aluAdd(cpu,cpu.regs[d.rs],cpu.regs[d.rt],true));break;
+    case "CMP":aluAdd(cpu,cpu.regs[d.rs],cpu.regs[d.rt],true);break;
+    case "AND":wr(d.rd,cpu.regs[d.rs]&cpu.regs[d.rt]);cpu.flags.C=0;cpu.flags.V=0;setZN(cpu,cpu.regs[d.rd]);break;
+    case "OR":wr(d.rd,cpu.regs[d.rs]|cpu.regs[d.rt]);cpu.flags.C=0;cpu.flags.V=0;setZN(cpu,cpu.regs[d.rd]);break;
+    case "XOR":wr(d.rd,cpu.regs[d.rs]^cpu.regs[d.rt]);cpu.flags.C=0;cpu.flags.V=0;setZN(cpu,cpu.regs[d.rd]);break;
+    case "NOT":wr(d.rd,(~cpu.regs[d.rs])&0xFFFF);cpu.flags.C=0;cpu.flags.V=0;setZN(cpu,cpu.regs[d.rd]);break;
+    case "SHL":{var sh=d.imm5&15,v=cpu.regs[d.rs];cpu.flags.C=sh?((v>>(16-sh))&1):cpu.flags.C;wr(d.rd,(v<<sh)&0xFFFF);cpu.flags.V=0;setZN(cpu,cpu.regs[d.rd]);break;}
+    case "SHR":{var sh2=d.imm5&15,v2=cpu.regs[d.rs];cpu.flags.C=sh2?((v2>>(sh2-1))&1):cpu.flags.C;wr(d.rd,(v2>>sh2)&0xFFFF);cpu.flags.V=0;setZN(cpu,cpu.regs[d.rd]);break;}
+    case "ADDI":{var imm=d.imm5>15?d.imm5-32:d.imm5;wr(d.rd,aluAdd(cpu,cpu.regs[d.rd],imm&0xFFFF,false));break;}
+    case "JMP":cpu.branchTrace.push({pc:pc0,taken:true});next=second&0xFF;note="→ "+next;break;
+    case "JZ":{var t=cpu.flags.Z===1;cpu.branchTrace.push({pc:pc0,taken:t});if(t)next=second&0xFF;note=t?"taken → "+next:"not taken";break;}
+    case "JNZ":{var t2=cpu.flags.Z===0;cpu.branchTrace.push({pc:pc0,taken:t2});if(t2)next=second&0xFF;note=t2?"taken → "+next:"not taken";break;}
+    case "JC":{var tc=cpu.flags.C===1;cpu.branchTrace.push({pc:pc0,taken:tc});if(tc)next=second&0xFF;note=tc?"taken → "+next:"not taken";break;}
+    case "JNC":{var tn=cpu.flags.C===0;cpu.branchTrace.push({pc:pc0,taken:tn});if(tn)next=second&0xFF;note=tn?"taken → "+next:"not taken";break;}
+    case "CALL":if(cpu.stackDepth>=MEM_WORDS||cpu.sp<cpu.programEnd){cpu.halted=true;cpu.error="stack overflow on CALL (stack reached the loaded program)";note=cpu.error;break;}
+      cpu.mem[cpu.sp]=next&0xFFFF;cpu.memTrace.push(cpu.sp);cpu.sp=(cpu.sp-1)&0xFF;cpu.stackDepth++;next=second&0xFF;note="call → "+next;break;
+    case "RET":if(cpu.stackDepth<=0){cpu.halted=true;cpu.error="stack underflow on RET (empty stack)";note=cpu.error;break;}
+      cpu.sp=(cpu.sp+1)&0xFF;cpu.stackDepth--;next=cpu.mem[cpu.sp]&0xFF;cpu.memTrace.push(cpu.sp);note="return → "+next;break;
+    case "PUSH":if(cpu.stackDepth>=MEM_WORDS||cpu.sp<cpu.programEnd){cpu.halted=true;cpu.error="stack overflow on PUSH (stack reached the loaded program)";note=cpu.error;break;}
+      cpu.mem[cpu.sp]=cpu.regs[d.rs];cpu.memTrace.push(cpu.sp);cpu.sp=(cpu.sp-1)&0xFF;cpu.stackDepth++;break;
+    case "POP":if(cpu.stackDepth<=0){cpu.halted=true;cpu.error="stack underflow on POP (empty stack)";note=cpu.error;break;}
+      cpu.sp=(cpu.sp+1)&0xFF;cpu.stackDepth--;wr(d.rd,cpu.mem[cpu.sp]);cpu.memTrace.push(cpu.sp);setZN(cpu,cpu.regs[d.rd]);break;
+    default:cpu.halted=true;cpu.error="illegal opcode "+d.op+" at "+pc0;note=cpu.error;break;
+  }
+  cpu.pc=next;cpu.instrs++;cpu.cycles+=(CYCLES[mn]||1);
+  var rec={pc:pc0,mn:mn,word:word,note:note,changed:changed,cycles:cpu.cycles};
+  cpu.trace.push(rec);
+  return rec;
+}
+function loadProgram(cpu,asm){asm.words.forEach(function(w){cpu.mem[w.addr]=w.word;if(w.addr+1>cpu.programEnd)cpu.programEnd=w.addr+1;});}
+/* Cache simulator */
+function simulateCache(addrs,cfg){
+  var lines=cfg.lines,block=cfg.block,assoc=cfg.assoc,policy=cfg.policy||"LRU";
+  function pow2(x){return typeof x==="number"&&isFinite(x)&&x>=1&&(x&(x-1))===0;}
+  if(!pow2(lines)||!pow2(block)||!pow2(assoc))throw new Error("cache lines/block/associativity must be powers of two");
+  if(assoc>lines)throw new Error("associativity exceeds number of lines");
+  if(block>65536||lines>65536)throw new Error("cache geometry too large");
+  if(["LRU","FIFO","RANDOM"].indexOf(policy)<0)throw new Error("unknown replacement policy");
+  var sets=Math.floor(lines/assoc);
+  var offBits=Math.log2(block),idxBits=Math.log2(sets);
+  var rnd=mulberry32(cfg.seed==null?42:cfg.seed),tick=0;
+  var cache=[];for(var s=0;s<sets;s++){var ways=[];for(var w=0;w<assoc;w++)ways.push({valid:false,tag:0,used:0,inserted:0});cache.push(ways);}
+  var hits=0,misses=0,log=[];
+  addrs.forEach(function(addr){
+    addr=addr>>>0;tick++;
+    var offset=addr&(block-1),index=sets>1?((addr>>offBits)&(sets-1)):0,tag=addr>>(offBits+idxBits);
+    var ways=cache[index],hitWay=-1;
+    for(var w=0;w<assoc;w++)if(ways[w].valid&&ways[w].tag===tag)hitWay=w;
+    var evicted=null;
+    if(hitWay>=0){hits++;ways[hitWay].used=tick;}
+    else{misses++;var victim=-1;
+      for(var w2=0;w2<assoc;w2++)if(!ways[w2].valid){victim=w2;break;}
+      if(victim<0){
+        if(policy==="RANDOM")victim=Math.floor(rnd()*assoc);
+        else{var best=Infinity;for(var w3=0;w3<assoc;w3++){var key=policy==="FIFO"?ways[w3].inserted:ways[w3].used;
+          if(key<best){best=key;victim=w3;}}}
+        evicted=ways[victim].tag;
+      }
+      ways[victim]={valid:true,tag:tag,used:tick,inserted:tick};
+    }
+    log.push({addr:addr,tag:tag,index:index,offset:offset,hit:hitWay>=0,evictedTag:evicted});
+  });
+  var total=hits+misses,hitRate=total?hits/total:0;
+  var hitT=Math.max(0,Math.min(1e6,isFinite(cfg.hitTime)?cfg.hitTime:1)),missP=Math.max(0,Math.min(1e6,isFinite(cfg.missPenalty)?cfg.missPenalty:50));
+  var amat=hitT+(total?misses/total:0)*missP;
+  return{hits:hits,misses:misses,total:total,hitRate:hitRate,missRate:total?misses/total:0,amat:amat,
+    sets:sets,offBits:offBits,idxBits:idxBits,tagBits:16-offBits-idxBits,cache:cache,log:log};
+}
+/* Pipeline scheduler (static sequence) */
+function simulatePipeline(instrs,forwarding){
+  /* In-order 5-stage schedule. Assumptions (documented in the UI):
+     register file write-first-half/read-second-half (a no-forwarding
+     consumer may read in ID in the producer's WB cycle); a two-word
+     instruction occupies IF once (extension word fetched with it);
+     STORE needs its data register in EX; flags are forwarded from EX,
+     except LOAD/POP flag results (ready end of MEM) which stall a
+     dependent JZ/JNZ by one cycle; CPI includes pipeline fill.
+     Branch bubbles (flushes) are exactly 2 per branch that has a
+     successor (resolve in EX, fetch successor after EX); stalls are the
+     remaining delay: total - (N+4) - flushes. IF/ID freeze on stalls:
+     the next fetch waits until the stalled instruction leaves IF. */
+  var n=instrs.length,rows=[],flushes=0;
+  for(var i=0;i<n;i++){
+    var ins=instrs[i],prev=rows[i-1];
+    var IFc=prev?Math.max(prev.IF+1,prev.ID):1; /* freeze: fetch after prev leaves IF */
+    var flushHere=0;
+    if(prev&&prev.branch){var need=prev.EX+1;if(need>IFc){flushHere=2;IFc=need;}}
+    flushes+=flushHere;
+    var IDbase=Math.max(IFc+1,prev?prev.EX:1);
+    var IDc=IDbase,EXbase,EXc,stallHere=0;
+    function producer(src){for(var j=i-1;j>=0;j--)if(rows[j].rd===src&&rows[j].rd!==null)return rows[j];return null;}
+    function flagProducer(){for(var j=i-1;j>=0;j--){var r=rows[j];
+      if(ins.usesZ&&r.setsZ)return r;if(ins.usesC&&r.setsC)return r;}return null;}
+    if(!forwarding){
+      (ins.srcs||[]).forEach(function(src){var p=producer(src);if(p)IDc=Math.max(IDc,p.WB);});
+      EXbase=Math.max(IDbase+1,prev?prev.MEM:1);
+      EXc=Math.max(IDc+1,prev?prev.MEM:1);
+      var fp0=(ins.usesZ||ins.usesC)?flagProducer():null;
+      if(fp0&&fp0.load)EXc=Math.max(EXc,fp0.MEM+1);
+      stallHere=Math.max(0,IDc-IDbase)+Math.max(0,EXc-Math.max(IDc+1,prev?prev.MEM:1));
+    }else{
+      EXbase=Math.max(IDc+1,prev?prev.MEM:1);EXc=EXbase;
+      (ins.srcs||[]).forEach(function(src){var p=producer(src);
+        if(p)EXc=Math.max(EXc,p.load?p.MEM+1:p.EX+1);});
+      var fp=(ins.usesZ||ins.usesC)?flagProducer():null;
+      if(fp&&fp.load)EXc=Math.max(EXc,fp.MEM+1);
+      stallHere=Math.max(0,EXc-EXbase);
+    }
+    var MEMc=Math.max(EXc+1,prev?prev.WB:1);
+    var WBc=Math.max(MEMc+1,prev?prev.WB+1:1);
+    rows.push({i:i,text:ins.text,mn:ins.mn,rd:(ins.rd==null?null:ins.rd),load:!!ins.load,
+      branch:!!ins.branch,setsZ:!!ins.setsZ,setsC:!!ins.setsC,
+      IF:IFc,ID:IDc,EX:EXc,MEM:MEMc,WB:WBc,stall:stallHere,flushBefore:flushHere});
+  }
+  var total=n?rows[n-1].WB:0;
+  var stalls=n?Math.max(0,total-(n+4)-flushes):0;
+  return{rows:rows,totalCycles:total,stalls:stalls,flushes:flushes,
+    cpi:n?total/n:0,ideal:n?n+4:0,speedupVsSingle:n&&total?(n*5)/total:0,forwarding:!!forwarding};
+}
+/* Branch predictors: seq = [{taken:bool, pc:number}] */
+function predictBranches(seq){
+  function run(name,predict,update){
+    var correct=0;
+    seq.forEach(function(b,i){var p=predict(b,i);if(p===b.taken)correct++;update(b,i);});
+    return{name:name,correct:correct,total:seq.length,acc:seq.length?correct/seq.length:0};
+  }
+  var st1=false;
+  var oneBit=run("1-bit",function(){return st1;},function(b){st1=b.taken;});
+  var st2=1;
+  var twoBit=run("2-bit",function(){return st2>=2;},function(b){st2=Math.max(0,Math.min(3,st2+(b.taken?1:-1)));});
+  var table=new Array(16).fill(1),ghr=0;
+  var gshare=run("gshare",function(b){return table[((b.pc||0)^ghr)&15]>=2;},
+    function(b){var idx=((b.pc||0)^ghr)&15;table[idx]=Math.max(0,Math.min(3,table[idx]+(b.taken?1:-1)));
+      ghr=((ghr<<1)|(b.taken?1:0))&15;});
+  return[
+    run("static-taken",function(){return true;},function(){}),
+    run("static-not-taken",function(){return false;},function(){}),
+    oneBit,twoBit,gshare];
+}
+/* Boolean expression parser/evaluator */
+function parseBool(src){
+  var s=String(src).toUpperCase(),pos=0,vars={};
+  if(s.length>200)throw new Error("expression too long (max 200 characters)");
+  function skipWs(){while(pos<s.length&&" \t\n\r".indexOf(s.charAt(pos))>=0)pos++;}
+  function peek(){skipWs();return s.charAt(pos);}
+  function eat(word){var save=pos;skipWs();
+    if(s.substr(pos,word.length)===word){
+      var after=s.charAt(pos+word.length);
+      if(word.length>1&&after>="A"&&after<="Z"){pos=save;return false;}
+      pos+=word.length;return true;}pos=save;return false;}
+  function parseOr(){var l=parseXor();while(true){if(eat("NOR"))l={op:"NOR",a:l,b:parseXor()};
+    else if(eat("OR")||eat("|"))l={op:"OR",a:l,b:parseXor()};else return l;}}
+  function parseXor(){var l=parseAnd();while(true){if(eat("XOR")||eat("^"))l={op:"XOR",a:l,b:parseAnd()};else return l;}}
+  function parseAnd(){var l=parseUnary();while(true){if(eat("NAND"))l={op:"NAND",a:l,b:parseUnary()};
+    else if(eat("AND")||eat("&")||eat("·"))l={op:"AND",a:l,b:parseUnary()};else return l;}}
+  function parseUnary(){
+    if(eat("NOT")||eat("!")||eat("~"))return{op:"NOT",a:parseUnary()};
+    var c=peek();
+    if(c==="("){pos++;var e=parseOr();if(peek()!==")")throw new Error("missing closing parenthesis");pos++;return e;}
+    if(c>="A"&&c<="D"){pos++;vars[c]=true;return{op:"VAR",name:c};}
+    if(c==="0"||c==="1"){pos++;return{op:"CONST",v:c==="1"};}
+    throw new Error("unexpected character '"+(c||"end of expression")+"' at position "+(pos+1));
+  }
+  if(!s.trim())throw new Error("empty expression");
+  var ast=parseOr();
+  if(peek())throw new Error("trailing characters at position "+(pos+1));
+  return{ast:ast,vars:Object.keys(vars).sort()};
+}
+function evalBool(node,env){
+  switch(node.op){
+    case "VAR":return !!env[node.name];
+    case "CONST":return node.v;
+    case "NOT":return !evalBool(node.a,env);
+    case "AND":return evalBool(node.a,env)&&evalBool(node.b,env);
+    case "OR":return evalBool(node.a,env)||evalBool(node.b,env);
+    case "XOR":return evalBool(node.a,env)!==evalBool(node.b,env);
+    case "NAND":return !(evalBool(node.a,env)&&evalBool(node.b,env));
+    case "NOR":return !(evalBool(node.a,env)||evalBool(node.b,env));
+  }
+  throw new Error("bad node");
+}
+function truthTable(src1,src2){
+  var p1=parseBool(src1),p2=src2?parseBool(src2):null;
+  var varSet={};p1.vars.forEach(function(v){varSet[v]=1;});if(p2)p2.vars.forEach(function(v){varSet[v]=1;});
+  var vars=Object.keys(varSet).sort();if(!vars.length)vars=["A"];
+  var rows=[],minterms=[],equiv=true;
+  for(var mask=0;mask<(1<<vars.length);mask++){
+    var env={};vars.forEach(function(v,i){env[v]=!!(mask&(1<<(vars.length-1-i)));});
+    var o1=evalBool(p1.ast,env),o2=p2?evalBool(p2.ast,env):null;
+    if(o1)minterms.push(mask);
+    if(p2&&o1!==o2)equiv=false;
+    rows.push({mask:mask,env:env,out:o1,out2:o2});
+  }
+  return{vars:vars,rows:rows,minterms:minterms,equivalent:p2?equiv:null};
+}
+function amdahl(f,s){return 1/((1-f)+f/s);}
+function toTwos(v,bits){
+  var mod=Math.pow(2,bits),u=((v%mod)+mod)%mod;
+  var signed=u>=Math.pow(2,bits-1)?u-mod:u;
+  return{unsigned:u,signed:signed,
+    bin:u.toString(2).padStart(bits,"0"),
+    hex:u.toString(16).toUpperCase().padStart(bits/4,"0"),
+    oct:u.toString(8)};
+}
+function ieee754FromBits(bits){
+  bits=bits>>>0;
+  var buf=new ArrayBuffer(4),dv=new DataView(buf);
+  dv.setUint32(0,bits);
+  var sign=(bits>>>31)&1,exp=(bits>>>23)&0xFF,man=bits&0x7FFFFF;
+  var cls,expEff;
+  if(exp===0){cls=man===0?"zero":"subnormal";expEff=-126;}
+  else if(exp===255){cls=man===0?"infinity":"nan";expEff=null;}
+  else{cls="normal";expEff=exp-127;}
+  return{bits:bits,hex:bits.toString(16).toUpperCase().padStart(8,"0"),
+    bin:bits.toString(2).padStart(32,"0"),sign:sign,exp:exp,expUnbiased:expEff,
+    expEffective:expEff,mantissa:man,class:cls,
+    payload:cls==="nan"?man:null,
+    value:dv.getFloat32(0)};
+}
+function ieee754(x){
+  var buf=new ArrayBuffer(4),dv=new DataView(buf);
+  dv.setFloat32(0,x);
+  var r=ieee754FromBits(dv.getUint32(0));
+  r.input=x;
+  r.overflow=isFinite(x)&&r.class==="infinity";
+  r.underflow=x!==0&&isFinite(x)&&(r.class==="zero"||r.class==="subnormal")&&Math.abs(x)<1.17549435e-38;
+  return r;
+}
+var SAMPLES={
+fib:"; Fibonacci (synthetic sample) - result in R0, sequence in R1/R2\nMOV R1, #0\nMOV R2, #1\nMOV R3, #10\nMOV R7, #0\nloop: ADD R4, R1, R2\nMOV R1, R2\nMOV R2, R4\nADDI R3, #-1\nCMP R3, R7\nJNZ loop\nMOV R0, R1\nSTORE R0, [200]\nHALT",
+mul:"; Multiply 13 x 7 by repeated addition (synthetic sample)\nMOV R1, #13\nMOV R2, #7\nMOV R0, #0\nMOV R7, #0\nloop: ADD R0, R0, R1\nADDI R2, #-1\nCMP R2, R7\nJNZ loop\nSTORE R0, [201]\nHALT",
+bubble:"; Bubble sort of a small array in memory (synthetic sample data)\nMOV R0, #0\nMOV R5, #arr\nMOV R6, #5\nouter: MOV R1, R5\nMOV R2, R6\nADDI R2, #-1\ninner: LOAD R3, [R1]\nLOAD R4, [R1+1]\nCMP R3, R4\nJNC noswap\nSTORE R4, [R1]\nSTORE R3, [R1+1]\nnoswap: ADDI R1, #1\nADDI R2, #-1\nCMP R2, R0\nJNZ inner\nADDI R6, #-1\nMOV R7, #1\nCMP R6, R7\nJNZ outer\nHALT\narr: .word 42, 7, 19, 3, 25",
+stack:"; Stack + subroutine (synthetic sample): square(9) via CALL\nMOV R1, #9\nCALL square\nSTORE R0, [202]\nHALT\nsquare: PUSH R2\nMOV R2, R1\nMOV R0, #0\nMOV R3, #0\nloop: ADD R0, R0, R1\nADDI R2, #-1\nCMP R2, R3\nJNZ loop\nPOP R2\nRET"
+};
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={assemble:assemble,decodeWord:decodeWord,newCPU:newCPU,execOne:execOne,loadProgram:loadProgram,
+    simulateCache:simulateCache,simulatePipeline:simulatePipeline,predictBranches:predictBranches,
+    parseBool:parseBool,evalBool:evalBool,truthTable:truthTable,amdahl:amdahl,toTwos:toTwos,ieee754:ieee754,ieee754FromBits:ieee754FromBits,
+    mulberry32:mulberry32,SAMPLES:SAMPLES,OPS:OPS,s16:s16};
+}
+</script>
+<script>
+"use strict";
+/* ================= UI ================= */
+var I18N={
+ar:{title:"LAB 05 — محاكي معمارية الحاسوب",heroP:"مختبر جامعي تفاعلي كامل: معالج تعليمي 16-bit بمجمّع Assembly حقيقي وتنفيذ Fetch/Decode/Execute، كاش أحادي المستوى قابل للضبط، خط أنابيب 5 مراحل مع كشف المخاطر، متنبئات تفرع، بوابات منطقية وجبر بولي وخرائط كارنوف، ومحوّلات أعداد وIEEE 754 — كل الحسابات تجري فعلياً في متصفحك على بياناتك.",
+bDev:"المطور مرتضى / Developer Mortada",bModel:"نموذج تعليمي مبسّط — لا يمثّل معالجاً تجارياً",bSynth:"العيّنات الاصطناعية موسومة صراحة",
+nDash:"لوحة التحكم",nCpu:"المعالج",nCache:"الكاش",nPipe:"خط الأنابيب",nBranch:"متنبئ التفرع",nLogic:"المنطق",nConv:"المحوّلات",nTheory:"المعادلات والمراجع",
+dashT:"لوحة التحكم الحية",dashP:"مؤشرات محسوبة لحظياً من حالة المحاكاة الفعلية: المعالج والكاش وخط الأنابيب ومتنبئ التفرع. نفّذ برنامجاً أو شغّل أي قسم وستتحدث فوراً.",
+chartT:"رسم حي: CPI ونسبة إصابة الكاش وIPC",chartP:"مقياس موحّد واحد لكل السلاسل (المحور يبدأ من صفر وقيمه مكتوبة) حتى لا تُقارن منحنيات بمقاييس خفية مختلفة. كل نقطة من حدث حقيقي، والنقاط المكررة بلا تغيّر لا تُضاف.",logT:"سجل الأحداث الحقيقي",
+freqL:"تردد الساعة (MHz):",expTrace:"تصدير تتبع التنفيذ CSV",expAll:"تصدير كل النتائج JSON",
+cpuT:"المعالج التعليمي 16-bit — CPU / ALU / Registers / Memory",
+cpuP:"8 سجلات R0–R7، ذاكرة 256 كلمة، أعلام Z/N/C/V، مكدس ينمو للأسفل من العنوان 255 (SP داخلي). اكتب Assembly أو عدّل عيّنة موسومة، جمّع، ثم نفّذ مرحلة مرحلة أو شغّل. دورات مبسّطة موثقة: LOAD/STORE=3، CALL/RET/PUSH/POP=2، الباقي=1.",
+asmT:"محرر Assembly والمجمّع",sampleL:"برنامج عيّنة (اصطناعي موسوم — قابل للتحرير):",
+sFib:"فيبوناتشي (عيّنة)",sMul:"ضرب بالجمع المتكرر (عيّنة)",sBubble:"فرز فقاعي لمصفوفة صغيرة (عيّنة)",sStack:"مكدس ودالة فرعية CALL/RET (عيّنة)",
+codeL:"الكود (تعليقات بـ ; ، عناوين labels: ، ‎.word للبيانات):",assemble:"تجميع Assemble",step:"خطوة مرحلة ▶",run:"تشغيل",pause:"إيقاف مؤقت",
+reset:"إعادة تعيين",speedL:"السرعة (مرحلة/ث):",maxStepsL:"حد خطوات الأمان:",binT:"التعليمات المجمّعة (ثنائي / ست عشري)",
+regsT:"السجلات Registers",flagsT:"الأعلام Flags",memT:"الذاكرة Memory (64 كلمة/عرض)",memFromL:"من العنوان:",show:"عرض",
+traceT:"تتبع التنفيذ",isaT:"مجموعة التعليمات ISA الموثقة",
+isaP:"الترميز: ‎[15:11] opcode ‏(5 بت) · [10:8] Rd · [7:5] Rs · [4:2] Rt أو [4:0] imm5. كلمتان: JMP/JZ/JNZ/JC/JNC/CALL (هدف بالكلمة الثانية)، MOV #imm16 (علامة imm5=31)، وLOAD/STORE بعنوان مطلق [addr] بأكواد امتداد داخلية 24/25 + كلمة عنوان — لذلك إزاحة [R1-2] تعمل كإزاحة موقّعة ‎-16..15 بلا تصادم. أثر الأعلام: MOV/LOAD/POP تضبط Z/N فقط وتبقي C/V؛ ADDI كجمع كامل (Z/N/C/V)؛ الإزاحة تضبط Z/N وC=آخر بت خارج وV=0، وإزاحة صفر تُبقي C؛ AND/OR/XOR/NOT تجعل C=V=0. JC/JNC تعتمد C فاستخدمها بعد CMP/SUB (أو جمع/إزاحة) لا بعد MOV/LOAD. SP يشير إلى الخانة الفارغة التالية أسفل القمة (يبدأ 255؛ PUSH يكتب ثم ينقص، POP يزيد ثم يقرأ). عناوين الذاكرة 0..255 (تُقنّع بـ 0xFF). نموذج المعالج ثلاثي المراحل Fetch/Decode/Execute للتعليم خطوة بخطوة، بينما قسم خط الأنابيب نموذج خماسي المراحل IF/ID/EX/MEM/WB لجدولة تسلسل — نموذجان تعليميان مختلفان لنفس ISA، لا تناقض.",
+cacheT:"الكاش أحادي المستوى Single-Level Cache (ليس هرمية متعددة المستويات)",cacheP:"محاكاة كاش أحادي المستوى حقيقية: حساب tag/index/offset من العنوان، hit/miss، سياسات استبدال LRU/FIFO/Random (بذرة ثابتة معلنة)، وAMAT بالمعادلة الموثقة في قسم النظرية. العناوين عناوين كلمات 16-bit (عشري أو 0x). وصولات برنامج المعالج بيانات/مكدس فقط بدون جلب تعليمات.",
+cacheCfg:"إعدادات الكاش",cLines:"عدد الخطوط الكلي:",cBlock:"حجم البلوك (كلمات):",cAssoc:"الترابطية Associativity:",
+cPolicy:"سياسة الاستبدال:",cRandom:"Random (بذرة ثابتة)",cSeed:"بذرة العشوائية (معلنة):",cHitT:"زمن الإصابة (دورات):",cMissP:"عقوبة الإخفاق (دورات):",
+cacheSrc:"مصدر الوصولات",cAddrsL:"عناوين يدخلها/يلصقها المستخدم (مفصولة بفواصل/أسطر):",
+cRunList:"تشغيل على العناوين",cRunTrace:"تشغيل على وصولات برنامج المعالج",cGenL:"أو توليد نمط (اصطناعي موسوم):",
+cSeq:"تسلسلي خطوة 1 Sequential (spatial locality)",cRand:"عشوائي ببذرة Random (seeded)",cLoop:"حلقة مكررة Loop",cCount:"العدد:",cRunGen:"توليد وتشغيل",
+cSynthNote:"الأنماط المولّدة اصطناعية موسومة وببذرة ثابتة قابلة لإعادة الإنتاج — ليست قياسات حقيقية.",expCache:"تصدير نتائج الكاش CSV",
+cacheRes:"نتائج الكاش",cacheSets:"مجموعات الكاش Sets × Ways",cacheLogT:"سجل الوصولات (آخر 60)",
+pipeT:"خط الأنابيب Pipeline — 5 مراحل IF/ID/EX/MEM/WB",
+pipeP:"جدولة حقيقية لتسلسل تعليمات: مخاطر RAW مع/بدون forwarding (LOAD/POP-use stall واحد يبقى مع forwarding، واعتماد أعلام LOAD/POP على JZ/JNZ stall واحد). افتراضات موثقة: ملف سجلات كتابة بالنصف الأول وقراءة بالثاني، التعليمة ذات الكلمتين تُجلب مرة واحدة في IF، بيانات STORE تُحتاج في EX، وCPI شامل ملء خط الأنابيب. التفرع (يشمل CALL/RET هنا) يُحسم في EX ففقاعتا flush ثابتتان لكل تفرع له تالٍ، وstalls هي الباقي. التسلسل ثابت كما كتبته — لا يتبع مسار التنفيذ الديناميكي. ملاحظة: تعريف التفرع هنا أوسع من قسم المتنبئ (شرطي+JMP فقط هناك).",
+pipeSrcL:"تسلسل التعليمات (سطر لكل تعليمة):",pipeRun:"محاكاة خط الأنابيب",pipeFromCpu:"استيراد من كود المعالج",pipeFwdL:"Forwarding مفعّل",
+pipeCmpT:"مقارنة: مع / بدون Forwarding",pipeNote:"المخطط الزمني: خلايا stall بعدد إحصاء stalls تماماً، وflush بعدد الفقاعات، وhold تجميد IF/ID بسبب توقف أمامها (لا يُحسب stall إضافياً). المقارنة تحسب الحالتين دائماً من نفس التسلسل.",
+pipeDiagT:"المخطط الزمني (مراحل × دورات)",
+brT:"التنبؤ بالتفرع Branch Prediction",brP:"متنبئات حقيقية: static taken / not-taken، ‏1-bit (ابتداءً not-taken)، ‏2-bit saturating (ابتداءً 1 = weakly not-taken)، وgshare (جدول 16 عداداً 2-bit ابتداءً 1، سجل تاريخ عالمي 4-bit ابتداءً 0، الفهرس = PC XOR GHR) — البداية الباردة تؤثر في أول النتائج. السلسلة اليدوية/المولدة تفرع واحد متكرر عند PC ثابت لعدالة gshare؛ من المعالج يُستخدم PC الحقيقي لكل تفرع شرطي/JMP (CALL/RET لا تدخل هنا، بخلاف خط الأنابيب).",
+brSeqL:"سلسلة نتائج التفرع (T=taken ، N=not taken ، أو 1/0):",brRun:"تشغيل المتنبئات",brFromCpu:"استيراد من تنفيذ المعالج",
+brGenL:"أو توليد سلسلة (اصطناعية موسومة ببذرة):",brBiased:"منحازة 80% taken",brAlt:"متناوبة T/N",brLoop:"حلقة: 9×T ثم N",
+brCount:"العدد:",brSeed:"البذرة:",brGenBtn:"توليد وتشغيل",brSynthNote:"السلاسل المولّدة اصطناعية موسومة وببذرة ثابتة — ليست قياسات من معالج حقيقي.",
+expBranch:"تصدير نتائج المتنبئ CSV",brResT:"دقة المتنبئات",
+logicT:"البوابات المنطقية والجبر البولي",logicP:"بانِي تعبيرات بمتغيرات A–D وعمليات AND/OR/NOT/XOR/NAND/NOR والأقواس (الأولوية: NOT ثم AND/NAND ثم XOR ثم OR/NOR). جدول حقيقة كامل محسوب، تحقق تكافؤ تعبيرين، صيغة مجموع الحدود الصغرى Σm، وخريطة كارنوف لمتغيرين/ثلاثة.",
+exprL:"التعبير الأول:",expr2L:"التعبير الثاني (للتكافؤ):",logicRun:"احسب جدول الحقيقة والتكافؤ",
+gateT:"بوابة مرسومة بحالة حية",gateSelL:"نوع البوابة:",kmapT:"خريطة كارنوف Karnaugh",ttT:"جدول الحقيقة الكامل",
+convT:"محوّلات الأعداد وIEEE 754 وأمدال",convP:"تمثيل المتمم الثنائي Two's complement بـ8/16/32 بت مع تحقق إدخال، تفكيك IEEE 754 أحادي الدقة، وحاسبة قانون أمدال تفاعلية.",
+convInL:"القيمة (تقبل +42 و0x/0X و0b/0B كبادئة تحدد النظام):",convBaseL:"نظام الإدخال:",baseDec:"عشري",baseHex:"ست عشري",baseBin:"ثنائي",convBitsL:"العرض (بت):",convRun:"حوّل",
+ieeeT:"IEEE 754 (32-bit)",ieeeInL:"عدد عشري أو NaN/Infinity (أو 0x........ حتى 8 أرقام لفك الترميز من البتات):",ieeeRun:"فكّك / رمّز",
+amdT:"قانون أمدال Amdahl",amdFL:"الجزء القابل للتسريع f:",amdSL:"تسريع الجزء s (×):",
+theoryT:"المعادلات والمراجع وحدود النموذج",
+footDev:"المطور مرتضى / Developer Mortada",footLinks:"روابط المشروع والمنصات:",
+lnkPreview:"المعاينة الحية",lnkRepo:"المستودع",lnkLabs:"منصة المختبرات الموحدة",lnkPlatform:"منصة المطور مرتضى",
+contact:"للتواصل",assistant:"صابونة AI · اسألني",send:"إرسال",askPh:"اسأل صابونة عن المختبر أو بياناتك الحية…",
+thinking:"صابونة تفكّر…",unavailable:"عذراً، خدمة الأسئلة العامة غير متاحة حالياً. أسئلة المختبر وبياناتك الحية أجيب عنها محلياً فوراً — جرّب الأسئلة المقترحة."},
+en:{title:"LAB 05 — Computer Architecture Simulator",heroP:"A complete interactive university lab: a 16-bit educational CPU with a real Assembly assembler and Fetch/Decode/Execute stepping, a configurable single-level cache, a 5-stage pipeline with hazard detection, branch predictors, logic gates with Boolean algebra and Karnaugh maps, and number/IEEE 754 converters — every computation runs for real in your browser on your data.",
+bDev:"المطور مرتضى / Developer Mortada",bModel:"Simplified educational model — not a commercial CPU",bSynth:"Synthetic samples are explicitly labeled",
+nDash:"Dashboard",nCpu:"CPU",nCache:"Cache",nPipe:"Pipeline",nBranch:"Branch Prediction",nLogic:"Logic",nConv:"Converters",nTheory:"Equations & References",
+dashT:"Live Dashboard",dashP:"Indicators computed instantly from the actual simulation state: CPU, cache, pipeline and branch predictor. Run a program or any section and they update at once.",
+chartT:"Live chart: CPI, cache hit rate, IPC",chartP:"One unified scale for all series (axis starts at zero with labeled values) so curves are never compared on hidden different scales. Every point is a real event; unchanged duplicates are not added.",logT:"Real event log",
+freqL:"Clock frequency (MHz):",expTrace:"Export execution trace CSV",expAll:"Export all results JSON",
+cpuT:"16-bit Educational CPU — CPU / ALU / Registers / Memory",
+cpuP:"8 registers R0–R7, 256-word memory, Z/N/C/V flags, stack growing down from address 255 (internal SP). Write Assembly or edit a labeled sample, assemble, then step phase by phase or run. Documented simplified cycles: LOAD/STORE=3, CALL/RET/PUSH/POP=2, others=1.",
+asmT:"Assembly editor & assembler",sampleL:"Sample program (labeled synthetic — editable):",
+sFib:"Fibonacci (sample)",sMul:"Multiply by repeated addition (sample)",sBubble:"Bubble sort of a small array (sample)",sStack:"Stack + subroutine CALL/RET (sample)",
+codeL:"Code (comments with ; , labels: , .word for data):",assemble:"Assemble",step:"Step phase ▶",run:"Run",pause:"Pause",
+reset:"Reset",speedL:"Speed (phases/s):",maxStepsL:"Safety step limit:",binT:"Assembled instructions (binary / hex)",
+regsT:"Registers",flagsT:"Flags",memT:"Memory (64 words/view)",memFromL:"From address:",show:"Show",
+traceT:"Execution trace",isaT:"Documented ISA",
+isaP:"Encoding: [15:11] opcode (5 bits) · [10:8] Rd · [7:5] Rs · [4:2] Rt or [4:0] imm5. Two-word forms: JMP/JZ/JNZ/JC/JNC/CALL (target in word 2), MOV #imm16 (imm5=31 marker), and absolute LOAD/STORE [addr] via internal extension opcodes 24/25 + address word — so [R1-2] works as a signed -16..15 offset with no collision. Flag effects: MOV/LOAD/POP set Z/N only and preserve C/V; ADDI is a full add (Z/N/C/V); shifts set Z/N, C=last bit out, V=0, and shift-by-zero preserves C; AND/OR/XOR/NOT clear C/V. JC/JNC test C, so use them after CMP/SUB (or add/shift), not after MOV/LOAD. SP points to the next empty slot below the top (starts 255; PUSH writes then decrements, POP increments then reads). Addresses 0..255 (masked 0xFF). The CPU section is a 3-phase Fetch/Decode/Execute teaching model, while the pipeline section is a 5-stage IF/ID/EX/MEM/WB scheduling model for the same ISA — two different teaching models, not a contradiction.",
+cacheT:"Single-Level Cache (not a multi-level hierarchy)",cacheP:"A real single-level cache simulation: tag/index/offset computed from the address, hit/miss, LRU/FIFO/Random replacement (declared fixed seed), and AMAT by the documented equation in the theory section. Addresses are 16-bit word addresses (decimal or 0x). CPU-program accesses are data/stack only, without instruction fetch.",
+cacheCfg:"Cache configuration",cLines:"Total lines:",cBlock:"Block size (words):",cAssoc:"Associativity:",
+cPolicy:"Replacement policy:",cRandom:"Random (fixed seed)",cSeed:"Random seed (declared):",cHitT:"Hit time (cycles):",cMissP:"Miss penalty (cycles):",
+cacheSrc:"Access source",cAddrsL:"Addresses you type/paste (comma/line separated):",
+cRunList:"Run on addresses",cRunTrace:"Run on CPU program accesses",cGenL:"Or generate a pattern (labeled synthetic):",
+cSeq:"Sequential step 1 (spatial locality)",cRand:"Random (seeded)",cLoop:"Repeated loop",cCount:"Count:",cRunGen:"Generate & run",
+cSynthNote:"Generated patterns are labeled synthetic with a fixed reproducible seed — not real measurements.",expCache:"Export cache results CSV",
+cacheRes:"Cache results",cacheSets:"Cache sets × ways",cacheLogT:"Access log (last 60)",
+pipeT:"Pipeline — 5 stages IF/ID/EX/MEM/WB",
+pipeP:"Real scheduling of an instruction sequence: RAW hazards with/without forwarding (one LOAD/POP-use stall remains with forwarding, and a LOAD/POP flag dependence into JZ/JNZ stalls once). Documented assumptions: write-first-half/read-second-half register file, a two-word instruction is fetched once in IF, STORE data is needed in EX, and CPI includes pipeline fill. Branches (including CALL/RET here) resolve in EX, so flush bubbles are exactly 2 per branch with a successor and stalls are the remainder. The sequence is static as written — it does not follow the dynamic execution path. Note: branch here is broader than in the predictor section (conditional + JMP only there).",
+pipeSrcL:"Instruction sequence (one per line):",pipeRun:"Simulate pipeline",pipeFromCpu:"Import from CPU code",pipeFwdL:"Forwarding enabled",
+pipeCmpT:"Comparison: with / without forwarding",pipeNote:"Timing diagram: stall cells exactly match the stalls statistic, flush cells match the bubbles, and hold cells are frozen IF/ID behind a stall (not extra stalls). The comparison always computes both cases from the same sequence.",
+pipeDiagT:"Timing diagram (stages × cycles)",
+brT:"Branch Prediction",brP:"Real predictors: static taken / not-taken, 1-bit (initially not-taken), 2-bit saturating (initially 1 = weakly not-taken), and gshare (16-entry 2-bit table initially 1, 4-bit global history initially 0, index = PC XOR GHR) — cold start affects early outcomes. A manual/generated sequence is one repeated branch at a fixed PC for gshare fairness; from the CPU the real PC of each conditional/JMP branch is used (CALL/RET excluded here, unlike the pipeline).",
+brSeqL:"Branch outcome sequence (T=taken, N=not taken, or 1/0):",brRun:"Run predictors",brFromCpu:"Import from CPU execution",
+brGenL:"Or generate a sequence (labeled synthetic, seeded):",brBiased:"Biased 80% taken",brAlt:"Alternating T/N",brLoop:"Loop: 9×T then N",
+brCount:"Count:",brSeed:"Seed:",brGenBtn:"Generate & run",brSynthNote:"Generated sequences are labeled synthetic with a fixed seed — not measurements from a real CPU.",
+expBranch:"Export predictor results CSV",brResT:"Predictor accuracy",
+logicT:"Logic Gates & Boolean Algebra",logicP:"Expression builder with variables A–D and AND/OR/NOT/XOR/NAND/NOR plus parentheses (precedence: NOT, then AND/NAND, then XOR, then OR/NOR). Full computed truth table, two-expression equivalence check, sum-of-minterms Σm form, and Karnaugh maps for two/three variables.",
+exprL:"First expression:",expr2L:"Second expression (for equivalence):",logicRun:"Compute truth table & equivalence",
+gateT:"Drawn gate with live state",gateSelL:"Gate type:",kmapT:"Karnaugh map",ttT:"Full truth table",
+convT:"Number Converters, IEEE 754 & Amdahl",convP:"Two's complement representation at 8/16/32 bits with input validation, single-precision IEEE 754 breakdown, and an interactive Amdahl's law calculator.",
+convInL:"Value (accepts +42; 0x/0X and 0b/0B prefixes set the base):",convBaseL:"Input base:",baseDec:"Decimal",baseHex:"Hexadecimal",baseBin:"Binary",convBitsL:"Width (bits):",convRun:"Convert",
+ieeeT:"IEEE 754 (32-bit)",ieeeInL:"Decimal number or NaN/Infinity (or 0x........ up to 8 digits to decode from bits):",ieeeRun:"Encode / decode",
+amdT:"Amdahl's Law",amdFL:"Accelerable fraction f:",amdSL:"Part speedup s (×):",
+theoryT:"Equations, References & Model Limits",
+footDev:"المطور مرتضى / Developer Mortada",footLinks:"Project & platform links:",
+lnkPreview:"Live preview",lnkRepo:"Repository",lnkLabs:"Unified labs platform",lnkPlatform:"Mortada Platform",
+contact:"Contact",assistant:"Sabouna AI · Ask me",send:"Send",askPh:"Ask Sabouna about the lab or your live data…",
+thinking:"Sabouna is thinking…",unavailable:"Sorry, the general-question service is unavailable right now. Lab and live-data questions I answer locally at once — try the suggested questions."}
+};
+var lang="ar";
+function t(k){return (I18N[lang]&&I18N[lang][k])||I18N.ar[k]||k;}
+function L(ar,en){return lang==="ar"?ar:en;}
+function $(id){return document.getElementById(id);}
+function el(tag,text,cls){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+function fmt(x,d){if(x==null||!isFinite(x))return "—";return Number(x).toFixed(d==null?2:d);}
+function pct(x){return x==null||!isFinite(x)?"—":(x*100).toFixed(1)+"%";}
+
+var S={cpu:newCPU(),asm:null,phase:"F",pending:null,running:false,timer:null,
+  cache:null,cacheSrc:"",cacheSrcAr:"",cacheCfgUsed:null,pipe:null,pipeAlt:null,branch:null,branchSrc:"",branchSrcAr:"",
+  history:[],events:[],lastChanged:-1,logic:null,msgs:{},
+  stale:{cache:false,pipe:false,branch:false,logic:false},
+  isDefault:{cache:true,pipe:true,branch:true},
+  assembledCode:null,codeDirty:false,limitReached:false,curState:null,
+  chatStarted:false,sending:false};
+function setMsgL(id,ar,en,cls){S.msgs[id]={ar:ar,en:en,cls:cls||""};setMsg(id,lang==="ar"?ar:en,cls);}
+function trErr(msg){
+  if(lang!=="ar")return msg;
+  var m=String(msg),rules=[
+    [/duplicate label '(.+)'/,"تسمية مكررة '$1'"],[/unknown instruction '(.+)'/,"تعليمة غير معروفة '$1'"],
+    [/\.word data exceeds (\d+) words of memory \(stopped early\)/,"بيانات .word تتجاوز $1 كلمة ذاكرة (أُوقف مبكراً)"],
+    [/program exceeds (\d+) words of memory \(stopped early\)/,"البرنامج يتجاوز $1 كلمة ذاكرة (أُوقف مبكراً)"],
+    [/bad \.word value '(.+)'/,"قيمة .word غير صالحة '$1'"],
+    [/\.word value (-?\d+) out of range -32768\.\.65535/,"قيمة .word $1 خارج النطاق -32768..65535"],
+    [/MOV immediate (-?\d+) out of range -32768\.\.65535/,"ثابت MOV $1 خارج النطاق -32768..65535"],
+    [/bad MOV immediate\/label '(.+)'/,"ثابت/تسمية MOV غير صالحة '$1'"],
+    [/(\w+) expects (\d+) operand\(s\), got (\d+)/,"$1 تتوقع $2 معاملاً، وُجد $3"],
+    [/expected register R0-R7, got '(.+)'/,"يُتوقع سجل R0-R7، وُجد '$1'"],
+    [/shift amount must be 0-15/,"مقدار الإزاحة يجب 0..15"],
+    [/ADDI immediate must be -16\.\.15/,"ثابت ADDI يجب -16..15"],
+    [/(\w+) address must be in \[brackets\]/,"عنوان $1 يجب أن يكون بين [قوسين]"],
+    [/offset must be -16\.\.15/,"الإزاحة يجب -16..15"],
+    [/bad address '(.+)'/,"عنوان غير صالح '$1'"],
+    [/address (-?\d+) out of range/,"العنوان $1 خارج النطاق 0..255"],
+    [/unknown label\/address '(.+)'/,"تسمية/عنوان غير معروف '$1'"],
+    [/target (-?\d+) out of range/,"الهدف $1 خارج النطاق 0..255"],
+    [/takes no operands/,"لا تأخذ معاملات"],
+    [/no instructions — the program is empty/,"لا تعليمات — البرنامج فارغ"],
+    [/stack underflow on (\w+) \(empty stack\)/,"نقص مكدس في $1 (المكدس فارغ)"],
+    [/stack overflow on (\w+) \(stack reached the loaded program\)/,"فيض مكدس في $1 (وصل المكدس إلى البرنامج المحمّل)"],
+    [/illegal opcode (\d+) at (\d+)/,"opcode غير قانوني $1 عند $2"],
+    [/PC out of range: (-?\d+)/,"PC خارج النطاق: $1"],
+    [/associativity exceeds number of lines/,"الترابطية تتجاوز عدد الخطوط"],
+    [/cache lines\/block\/associativity must be powers of two/,"خطوط/بلوك/ترابطية الكاش يجب أن تكون قوى 2"],
+    [/cache geometry too large/,"هندسة الكاش كبيرة جداً"],
+    [/unknown replacement policy/,"سياسة استبدال غير معروفة"],
+    [/missing closing parenthesis/,"قوس إغلاق مفقود"],
+    [/unexpected character '(.+)' at position (\d+)/,"حرف غير متوقع '$1' عند الموضع $2"],
+    [/trailing characters at position (\d+)/,"أحرف زائدة عند الموضع $1"],
+    [/empty expression/,"تعبير فارغ"],
+    [/expression too long \(max 200 characters\)/,"التعبير طويل جداً (الحد 200 حرف)"]];
+  for(var i=0;i<rules.length;i++)if(rules[i][0].test(m))return m.replace(rules[i][0],rules[i][1]);
+  return m;
+}
+function trNote(note){
+  if(lang!=="ar"||!note)return note||"";
+  return String(note).replace("not taken","غير متخَذ").replace("taken","متخَذ")
+    .replace("call →","استدعاء →").replace("return →","عودة →")
+    .replace(/stack underflow on (\w+) \(empty stack\)/,"نقص مكدس في $1 (فارغ)")
+    .replace(/stack overflow on (\w+) \(stack reached the loaded program\)/,"فيض مكدس في $1 (وصل للبرنامج)");
+}
+function staleBanner(kind){
+  var parts=[];
+  if(S.isDefault[kind])parts.push(L("مثال افتراضي قابل للتحرير","editable default example"));
+  if(S.stale[kind])parts.push(L("قديمة — شغّل من جديد","stale — run again"));
+  if(!parts.length)return null;
+  return el("div","⚠ "+parts.join(" · "),"stale-note");
+}
+function markStale(kind){
+  var has=kind==="cache"?!!S.cache:kind==="pipe"?!!S.pipe:kind==="branch"?!!S.branch:!!S.logic;
+  if(has)S.stale[kind]=true;
+}
+function fmtAsmErrors(asm){
+  var shown=asm.errors.slice(0,20).map(function(e){return L("سطر ","Line ")+e.line+": "+trErr(e.msg);}).join(" · ");
+  var total=asm.errorCount||asm.errors.length;
+  if(total>20)shown+=" · "+L("… وعرض أول 20 من ","… showing first 20 of ")+total+L(" خطأً"," errors");
+  return shown;
+}
+function fmtAsmErrorsEn(asm){
+  var shown=asm.errors.slice(0,20).map(function(e){return "Line "+e.line+": "+e.msg;}).join(" · ");
+  var total=asm.errorCount||asm.errors.length;
+  if(total>20)shown+=" · … showing first 20 of "+total+" errors";
+  return shown;
+}
+function clampWarn(v,lo,hi,nameAr,nameEn,warns){
+  if(!isFinite(v)){warns.push([nameAr+" غير صالح — استُخدم "+lo,nameEn+" invalid — used "+lo]);return lo;}
+  if(v<lo){warns.push([nameAr+" قُصّ إلى "+lo,nameEn+" clamped to "+lo]);return lo;}
+  if(v>hi){warns.push([nameAr+" قُصّ إلى "+hi,nameEn+" clamped to "+hi]);return hi;}
+  return v;
+}
+function logEvent(ar,en){
+  var now=new Date(),ts=now.toTimeString().slice(0,8);
+  S.events.unshift({ts:ts,ar:ar,en:en});if(S.events.length>80)S.events.pop();
+  renderLog();
+}
+function renderLog(){
+  var box=$("eventLog");if(!box)return;box.textContent="";
+  S.events.forEach(function(e){var d=el("div");var s=el("span",e.ts+" ","t");d.appendChild(s);
+    d.appendChild(document.createTextNode(lang==="ar"?e.ar:e.en));box.appendChild(d);});
+  box.appendChild(el("div",L("يُحتفظ بآخر 80 حدثاً فقط.","Only the last 80 events are kept."),"default-note"));
+}
+function pushHistory(){
+  var cpi=S.cpu.instrs?S.cpu.cycles/S.cpu.instrs:null;
+  var pt={cpi:cpi,ipc:cpi?1/cpi:null,hit:S.cache?S.cache.hitRate:null};
+  var last=S.history[S.history.length-1];
+  if(last&&last.cpi===pt.cpi&&last.ipc===pt.ipc&&last.hit===pt.hit)return;
+  S.history.push(pt);
+  if(S.history.length>120)S.history.shift();
+}
+function kpiData(){
+  var cpu=S.cpu,cpi=cpu.instrs?cpu.cycles/cpu.instrs:null;
+  var freqRaw=parseFloat($("freqMHz").value),freq=isFinite(freqRaw)?Math.max(1,Math.min(10000,freqRaw)):100;
+  var estUs=cpu.cycles/(freq*1e6)*1e6;
+  var bestBr=null,brTotal=0;
+  if(S.branch)S.branch.forEach(function(b){brTotal=b.total;if(!bestBr||b.acc>bestBr.acc)bestBr=b;});
+  var cTag=(S.isDefault.cache?L(" (افتراضي)"," (default)"):"")+(S.stale.cache?L(" (قديمة)"," (stale)"):"");
+  var bTag=(S.isDefault.branch?L(" (افتراضي)"," (default)"):"")+(S.stale.branch?L(" (قديمة)"," (stale)"):"");
+  var pTag=(S.isDefault.pipe?L(" (افتراضي)"," (default)"):"")+(S.stale.pipe?L(" (قديمة)"," (stale)"):"");
+  return[
+    {k:L("PC عدّاد البرنامج","Program counter PC"),v:String(cpu.pc)},
+    {k:L("الدورات Cycles","Cycles"),v:String(cpu.cycles)},
+    {k:L("تعليمات منفذة","Instructions executed"),v:String(cpu.instrs)},
+    {k:"CPI",v:fmt(cpi,3)},
+    {k:"IPC",v:fmt(cpi?1/cpi:null,3)},
+    {k:L("إصابات الكاش","Cache hits")+cTag,v:S.cache?String(S.cache.hits):"—"},
+    {k:L("إخفاقات الكاش","Cache misses")+cTag,v:S.cache?String(S.cache.misses):"—"},
+    {k:L("نسبة إصابة الكاش","Cache hit rate")+cTag,v:S.cache?pct(S.cache.hitRate):"—"},
+    {k:"AMAT ("+L("دورات","cycles")+")"+cTag,v:S.cache?fmt(S.cache.amat,2):"—"},
+    {k:L("أفضل متنبئ: ","Best predictor: ")+(bestBr?BR_NAMES[bestBr.name]()+" · "+brTotal+L(" تفرعاً"," branches"):"—")+bTag,
+     v:bestBr?pct(bestBr.acc):"—"},
+    {k:L("Stalls خط الأنابيب (","Pipeline stalls (")+(S.pipe?(S.pipe.forwarding?L("مع forwarding","with forwarding"):L("بدون forwarding","without forwarding")):"—")+")"+pTag,
+     v:S.pipe?String(S.pipe.stalls):"—"},
+    {k:L("CPI خط الأنابيب","Pipeline CPI")+pTag,v:S.pipe?fmt(S.pipe.cpi,3):"—"},
+    {k:L("زمن تنفيذ تقديري µs","Est. exec time µs"),v:fmt(estUs,2)},
+    {k:"SP",v:String(cpu.sp)},
+    {k:L("الأعلام Z N C V","Flags Z N C V"),v:cpu.flags.Z+" "+cpu.flags.N+" "+cpu.flags.C+" "+cpu.flags.V},
+    {k:L("حالة المعالج","CPU state"),v:cpu.error?L("خطأ","Error"):S.limitReached?L("توقف عند حد الخطوات","Stopped at step limit"):cpu.halted?L("متوقف HALT","Halted"):S.codeDirty?L("الكود معدّل — سيُعاد تجميعه","Code edited — will re-assemble"):L("جاهز/يعمل","Ready/running")}
+  ];
+}
+var KPI_ICON='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>';
+function renderDash(){
+  var box=$("kpis");if(!box)return;box.textContent="";
+  kpiData().forEach(function(d){var c=el("div",null,"kpi");c.innerHTML=KPI_ICON;
+    c.appendChild(el("div",d.v,"v"));c.appendChild(el("div",d.k,"k"));box.appendChild(c);});
+  drawDashChart();
+}
+function drawBars(canvas,labels,values,color,maxV){
+  if(!canvas)return;
+  var ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle="#b9cfe4";ctx.font="13px sans-serif";
+  if(!values.length){ctx.fillText(L("لا بيانات بعد — شغّل القسم أولاً","No data yet — run the section first"),16,H/2);return;}
+  var max=maxV||Math.max.apply(null,values.concat([0.0001]));
+  ctx.strokeStyle="rgba(185,207,228,.45)";ctx.beginPath();ctx.moveTo(38,12);ctx.lineTo(38,H-34);ctx.lineTo(W-8,H-34);ctx.stroke();
+  ctx.fillStyle="#b9cfe4";ctx.textAlign="right";
+  ctx.fillText(fmt(max,2),34,20);ctx.fillText(fmt(max/2,2),34,(H-34)/2+16);ctx.fillText("0",34,H-34);
+  ctx.textAlign="left";
+  var bw=(W-52)/(values.length*1.6+0.6);
+  values.forEach(function(v,i){
+    var x=38+bw*0.6+i*bw*1.6,h=Math.max(2,(H-70)*(v/max));
+    var g=ctx.createLinearGradient(0,H-34-h,0,H-34);g.addColorStop(0,color);g.addColorStop(1,"rgba(125,211,252,.35)");
+    ctx.fillStyle=g;ctx.fillRect(x,H-34-h,bw,h);
+    ctx.fillStyle="#e8f4ff";ctx.textAlign="center";
+    ctx.fillText(fmt(v,2),x+bw/2,H-40-h);
+    ctx.fillStyle="#b9cfe4";
+    var lab=String(labels[i]);if(lab.length>14)lab=lab.slice(0,13)+"…";
+    ctx.fillText(lab,x+bw/2,H-14);
+  });
+  ctx.textAlign="left";
+}
+function drawDashChart(){
+  var canvas=$("dashChart");if(!canvas)return;
+  var ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  var h=S.history;
+  ctx.font="13px sans-serif";ctx.fillStyle="#b9cfe4";
+  if(h.length<2){ctx.fillText(L("نفّذ تعليمات أو شغّل الكاش لتظهر المنحنيات الحية","Execute instructions or run the cache to see live curves"),16,H/2);return;}
+  var series=[{key:"cpi",color:"#2ee6a8",label:"CPI"},{key:"ipc",color:"#7dd3fc",label:"IPC"},
+    {key:"hit",color:"#c084fc",label:L("إصابة الكاش","Hit rate")}];
+  var allMax=1;
+  h.forEach(function(p){series.forEach(function(sr){if(p[sr.key]!=null)allMax=Math.max(allMax,p[sr.key]);});});
+  allMax*=1.15;
+  ctx.strokeStyle="rgba(185,207,228,.4)";ctx.beginPath();ctx.moveTo(44,26);ctx.lineTo(44,H-26);ctx.lineTo(W-10,H-26);ctx.stroke();
+  ctx.fillStyle="#b9cfe4";ctx.textAlign="right";
+  [0,0.5,1].forEach(function(f){var y=(H-26)-(H-56)*f;ctx.fillText(fmt(allMax*f,2),40,y+4);
+    ctx.strokeStyle="rgba(185,207,228,.15)";ctx.beginPath();ctx.moveTo(44,y);ctx.lineTo(W-10,y);ctx.stroke();});
+  ctx.textAlign="left";ctx.fillText(L("حدث","event")+" →",W-70,H-8);
+  series.forEach(function(sr,si){
+    ctx.strokeStyle=sr.color;ctx.lineWidth=2.4;ctx.beginPath();
+    var started=false;
+    h.forEach(function(p,i){var v=p[sr.key];if(v==null){started=false;return;}
+      var x=44+(W-58)*(h.length===1?0:i/(h.length-1)),y=(H-26)-(H-56)*(v/allMax);
+      if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);});
+    ctx.stroke();
+    ctx.fillStyle=sr.color;ctx.fillText("— "+sr.label,54+si*140,18);
+  });
+}
+/* ---------- CPU UI ---------- */
+var ISA_DOC=[
+["NOP","—","No operation","لا عملية"],["LOAD","Rd, [addr] | [Rs] | [Rs+off] | [Rs-off]","Rd ← M[addr]; sets Z/N only; [addr] = extension opcode 24 + address word (2 words)","Rd ← M[addr]؛ تضبط Z/N فقط؛ [addr] كود امتداد 24 + كلمة عنوان (كلمتان)"],
+["STORE","Rs, [addr] | [Rb] | [Rb+off] | [Rb-off]","M[addr] ← Rs (data); Rb = base; [addr] = extension opcode 25 + address word (2 words); no flags","M[addr] ← Rs (بيانات)؛ Rb قاعدة؛ [addr] كود امتداد 25 + كلمة عنوان (كلمتان)؛ بلا أعلام"],
+["MOV","Rd, Rs | #imm16 | label","Rd ← Rs / immediate (-32768..65535, imm5=31 marker, 2 words); sets Z/N only, preserves C/V","Rd ← Rs / ثابت (-32768..65535، علامة imm5=31، كلمتان)؛ تضبط Z/N فقط وتبقي C/V"],
+["ADD/SUB","Rd, Rs, Rt","Rd ← Rs ± Rt (flags Z/N/C/V)","Rd ← Rs ± Rt (أعلام Z/N/C/V)"],
+["AND/OR/XOR","Rd, Rs, Rt","Bitwise logic (C=V=0)","منطق بتّي (C=V=0)"],
+["NOT","Rd, Rs","Rd ← ~Rs","Rd ← ~Rs"],
+["SHL/SHR","Rd, Rs, #0..15","Logical shift; Z/N set, C = last bit out (shift 0 preserves C), V=0","إزاحة منطقية؛ Z/N، وC = آخر بت خارج (إزاحة صفر تُبقي C)، V=0"],
+["CMP","Rs, Rt","Flags from Rs − Rt, no writeback","أعلام من Rs − Rt بلا كتابة"],
+["ADDI","Rd, #-16..15","Rd ← Rd + signed imm; full add flags Z/N/C/V","Rd ← Rd + ثابت موقّع؛ أعلام جمع كاملة Z/N/C/V"],
+["JMP","label/addr (2 words)","PC ← target","PC ← الهدف (كلمتان)"],
+["JZ / JNZ","label/addr (2 words)","Jump if Z=1 / Z=0","قفز إذا Z=1 / Z=0 (كلمتان)"],
+["JC / JNC","label/addr (2 words)","Jump if C=1 / C=0 — use after CMP/SUB (unsigned ≥ / <), not after MOV/LOAD","قفز إذا C=1 / C=0 (كلمتان) — بعد CMP/SUB (مقارنة غير موقّعة) لا بعد MOV/LOAD"],
+["CALL","label/addr (2 words)","Push return PC, jump; stack overflow = runtime error","ادفع PC العودة واقفز (كلمتان)؛ فيض المكدس خطأ تنفيذ"],
+["RET","—","Pop PC from stack; empty stack = underflow error","اسحب PC من المكدس؛ مكدس فارغ = خطأ نقص"],
+["PUSH/POP","Rs / Rd","Stack push/pop; SP = next empty slot (starts 255); POP sets Z/N only; under/overflow = runtime error","دفع/سحب مكدس؛ SP الخانة الفارغة التالية (يبدأ 255)؛ POP تضبط Z/N فقط؛ نقص/فيض = خطأ تنفيذ"],
+["HALT","—","Stop execution","إيقاف التنفيذ"]];
+function renderIsa(){
+  var tb=$("isaTable");tb.textContent="";
+  var hr=el("tr");[L("التعليمة","Instruction"),L("الصيغة","Syntax"),L("المعنى","Meaning")].forEach(function(h){hr.appendChild(el("th",h));});
+  tb.appendChild(hr);
+  ISA_DOC.forEach(function(r){var tr=el("tr");
+    tr.appendChild(el("td",r[0],"mono"));tr.appendChild(el("td",r[1],"mono"));
+    tr.appendChild(el("td",lang==="ar"?r[3]:r[2]));tb.appendChild(tr);});
+}
+function renderCpu(){
+  var cpu=S.cpu,box=$("regs");box.textContent="";
+  cpu.regs.forEach(function(v,i){var d=el("div",null,"reg"+(i===S.lastChanged?" changed":""));
+    d.appendChild(el("div","R"+i,"rn"));d.appendChild(el("div",String(v),"rv"));
+    d.appendChild(el("div",hex(v)+" · "+s16(v),"rn"));box.appendChild(d);});
+  var fb=$("flags");fb.textContent="";
+  ["Z","N","C","V"].forEach(function(f){fb.appendChild(el("span",f+" = "+cpu.flags[f],"flag"+(cpu.flags[f]?" on":"")));});
+  $("pcsp").textContent="PC = "+cpu.pc+" · SP = "+cpu.sp+" · "+L("دورات","cycles")+" = "+cpu.cycles+" · "+L("تعليمات","instr")+" = "+cpu.instrs;
+  document.querySelectorAll("#phases .phase").forEach(function(p){
+    p.classList.toggle("active",p.getAttribute("data-ph")===S.phase&&!cpu.halted);});
+  renderMem();renderTrace();
+}
+function renderMem(){
+  var from=Math.max(0,Math.min(192,parseInt($("memFrom").value,10)||0));
+  var g=$("memGrid");g.textContent="";
+  for(var a=from;a<from+64;a++){
+    var cls="memcell"+(a===S.cpu.pc?" pc":a===S.cpu.sp?" sp":"");
+    var c=el("div",null,cls);c.appendChild(el("span",String(a),"a"));
+    c.appendChild(document.createTextNode(hex(S.cpu.mem[a])));g.appendChild(c);
+  }
+}
+function renderTrace(){
+  var box=$("traceLog");box.textContent="";
+  S.cpu.trace.slice(-40).reverse().forEach(function(r){
+    box.appendChild(el("div","PC "+r.pc+" · "+r.mn+" "+hex(r.word)+(r.note?" · "+trNote(r.note):"")+" · "+L("دورات","cyc")+" "+r.cycles));});
+  if(!S.cpu.trace.length)box.appendChild(el("div",L("لا تنفيذ بعد.","No execution yet.")));
+}
+function renderBin(){
+  var tb=$("binTable");tb.textContent="";
+  var hr=el("tr");[L("العنوان","Addr"),L("النص","Text"),"Hex",L("ثنائي","Binary")].forEach(function(h){hr.appendChild(el("th",h));});
+  tb.appendChild(hr);
+  if(!S.asm||!S.asm.ok){var tr=el("tr");var td=el("td",L("جمّع البرنامج أولاً","Assemble the program first"));td.colSpan=4;tr.appendChild(td);tb.appendChild(tr);return;}
+  S.asm.words.forEach(function(w){var tr=el("tr");
+    tr.appendChild(el("td",String(w.addr),"mono"));tr.appendChild(el("td",w.text,"mono"));
+    tr.appendChild(el("td",hex(w.word),"mono"));tr.appendChild(el("td",bin16(w.word),"mono"));tb.appendChild(tr);});
+}
+function setMsg(id,text,cls){var e=$(id);e.textContent=text;e.className=cls||"";}
+function updateDirtyNote(){
+  var n=$("dirtyNote");if(!n)return;
+  n.textContent=S.codeDirty?L("⚠ الكود معدّل — سيُعاد تجميعه تلقائياً قبل الخطوة/التشغيل التالية.",
+    "⚠ Code edited — it will be re-assembled automatically before the next step/run."):"";
+}
+function ensureAssembled(){
+  if(S.codeDirty||S.assembledCode!==$("asmCode").value||!S.asm||!S.asm.ok)
+    return doAssemble(false,"auto");
+  return true;
+}
+function doAssemble(keepMsg,reason){
+  stopRun();
+  var code=$("asmCode").value;
+  var asm=assemble(code);
+  S.asm=asm;
+  /* any (re)assembly/reset/sample invalidates downstream results */
+  markStale("cache");markStale("pipe");markStale("branch");
+  S.history=[];
+  if(!asm.ok){
+    S.codeDirty=true;updateDirtyNote();
+    setMsgL("asmMsg","فشل التجميع ("+(asm.errorCount||asm.errors.length)+" خطأ): "+fmtAsmErrorsAr(asm),
+      "Assembly failed ("+(asm.errorCount||asm.errors.length)+" error(s)): "+fmtAsmErrorsEn(asm),"err");
+    logEvent("فشل التجميع: "+(asm.errorCount||asm.errors.length)+" خطأ",
+             "Assembly failed: "+(asm.errorCount||asm.errors.length)+" error(s)");
+    renderBin();renderCache();renderPipeline();renderBranch();renderDash();return false;
+  }
+  S.cpu=newCPU();loadProgram(S.cpu,asm);S.phase="F";S.pending=null;S.lastChanged=-1;
+  S.assembledCode=code;S.codeDirty=false;S.limitReached=false;S.curState=null;
+  updateDirtyNote();
+  if(reason==="reset")
+    setMsgL("asmMsg","أُعيد تعيين المعالج والذاكرة من الكود الحالي ("+asm.instrs.length+" تعليمة).",
+      "CPU and memory reset from the current code ("+asm.instrs.length+" instructions).","ok");
+  else if(!keepMsg)
+    setMsgL("asmMsg","تم التجميع بنجاح: "+asm.instrs.length+" تعليمة، "+asm.words.length+" كلمة في الذاكرة.",
+      "Assembled OK: "+asm.instrs.length+" instructions, "+asm.words.length+" words in memory.","ok");
+  $("curInstr").textContent="";
+  if(reason==="reset")logEvent("أُعيد تعيين المعالج (reset): "+asm.instrs.length+" تعليمة",
+                               "CPU reset: "+asm.instrs.length+" instructions");
+  else if(reason==="sample")logEvent("حُمّلت عيّنة موسومة وجُمّعت: "+asm.instrs.length+" تعليمة",
+                               "Labeled sample loaded and assembled: "+asm.instrs.length+" instructions");
+  else logEvent("جُمّع البرنامج: "+asm.instrs.length+" تعليمة",
+                "Program assembled: "+asm.instrs.length+" instructions");
+  renderBin();renderCpu();renderCache();renderPipeline();renderBranch();renderDash();
+  return true;
+}
+function fmtAsmErrorsAr(asm){
+  var save=lang;lang="ar";var out=fmtAsmErrors(asm);lang=save;return out;
+}
+function describeInstr(pc){
+  var w=S.cpu.mem[pc],d=decodeWord(w,S.cpu.mem[(pc+1)%256]);
+  var found=null;
+  if(S.asm&&S.asm.ok)S.asm.instrs.forEach(function(i){if(i.addr===pc)found=i;});
+  return{word:w,dec:d,text:found?found.text:d.mn};
+}
+function decodeText(p){
+  var d=p.dec,mn=d.mn,off=d.imm5>15?d.imm5-32:d.imm5;
+  var parts=["opcode "+d.op+" ("+mn+")"];
+  if(["ADD","SUB","AND","OR","XOR"].indexOf(mn)>=0)parts.push("Rd=R"+d.rd,"Rs=R"+d.rs,"Rt=R"+d.rt);
+  else if(mn==="CMP")parts.push("Rs=R"+d.rs,"Rt=R"+d.rt);
+  else if(mn==="NOT")parts.push("Rd=R"+d.rd,"Rs=R"+d.rs);
+  else if(mn==="SHL"||mn==="SHR")parts.push("Rd=R"+d.rd,"Rs=R"+d.rs,"shift="+(d.imm5&15));
+  else if(mn==="ADDI")parts.push("Rd=R"+d.rd,"imm="+off);
+  else if(mn==="MOV")parts.push(d.imm5===31?("Rd=R"+d.rd+", imm16="+hex(d.second)+" ("+s16(d.second)+")"):("Rd=R"+d.rd+", Rs=R"+d.rs));
+  else if(mn==="LOAD")parts.push(d.memMode==="abs"?("Rd=R"+d.rd+", addr="+d.second):("Rd=R"+d.rd+", base Rs=R"+d.rs+", offset="+off));
+  else if(mn==="STORE")parts.push(d.memMode==="abs"?("data Rs=R"+d.rs+", addr="+d.second):("data Rs=R"+d.rs+", base Rb=R"+d.rd+", offset="+off));
+  else if(mn==="PUSH")parts.push("Rs=R"+d.rs);
+  else if(mn==="POP")parts.push("Rd=R"+d.rd);
+  else if(["JMP","JZ","JNZ","JC","JNC","CALL"].indexOf(mn)>=0)parts.push("target="+d.second);
+  return "Decode: "+p.text+" → "+parts.join(", ");
+}
+function renderCurInstr(){
+  var c=S.curState,box=$("curInstr");if(!box)return;
+  if(!c){box.textContent="";return;}
+  if(c.phase==="F")box.textContent="Fetch: M["+c.pc+"] = "+hex(c.word)+" ("+bin16(c.word)+")";
+  else if(c.phase==="D")box.textContent=decodeText(c.pending);
+  else box.textContent="Execute: "+c.mn+" @PC "+c.pc+(c.note?" · "+trNote(c.note):"")+" → PC "+c.nextPc;
+}
+function stepPhase(deferRender){
+  if(!ensureAssembled())return false;
+  var cpu=S.cpu; /* re-read after any auto-assembly */
+  if(cpu.halted){
+    setMsgL("asmMsg",cpu.error?("توقف بخطأ: "+trErr(cpu.error)):"البرنامج متوقف (HALT). أعد التجميع أو التعيين للتشغيل مجدداً.",
+      cpu.error?("Stopped with error: "+cpu.error):"Program halted (HALT). Re-assemble or reset to run again.","warn-t");
+    stopRun();if(!deferRender){renderCpu();renderDash();}return false;}
+  var warns=[],maxSteps=Math.round(clampWarn(parseFloat($("maxSteps").value),10,1000000,"حد الخطوات","Step limit",warns));
+  if(String(maxSteps)!==$("maxSteps").value)$("maxSteps").value=maxSteps;
+  if(cpu.instrs>=maxSteps){
+    var firstLimit=!S.limitReached;
+    S.limitReached=true;
+    setMsgL("asmMsg","بلغت حد خطوات الأمان ("+maxSteps+") — احتمال حلقة لا نهائية. التنفيذ موقوف بصدق، ارفع الحد أو صحّح البرنامج."+(warns.length?" "+warns[0][0]:""),
+      "Safety step limit reached ("+maxSteps+") — possible infinite loop. Execution honestly stopped; raise the limit or fix the program."+(warns.length?" "+warns[0][1]:""),"err");
+    if(firstLimit)logEvent("بلغ حد خطوات الأمان "+maxSteps,"Safety step limit "+maxSteps+" reached");
+    stopRun();if(!deferRender){renderCpu();renderDash();}return false;
+  }
+  if(S.phase==="F"){
+    S.pending=describeInstr(cpu.pc);
+    S.curState={phase:"F",pc:cpu.pc,word:S.pending.word};
+    S.phase="D";
+  }else if(S.phase==="D"){
+    if(!S.pending)S.pending=describeInstr(cpu.pc);
+    S.curState={phase:"D",pc:cpu.pc,pending:S.pending};
+    S.phase="E";
+  }else{
+    var before=cpu.pc,rec=execOne(cpu);
+    S.lastChanged=rec.changed!=null?rec.changed:-1;
+    S.curState={phase:"E",pc:before,mn:rec.mn,note:rec.note,nextPc:cpu.pc};
+    S.phase="F";S.pending=null;
+    if(cpu.instrs%5===0||cpu.halted)pushHistory();
+    if(cpu.halted){
+      if(cpu.error){
+        setMsgL("asmMsg","خطأ تنفيذ: "+trErr(cpu.error),"Runtime error: "+cpu.error,"err");
+        logEvent("خطأ تنفيذ: "+cpu.error,"Runtime error: "+cpu.error);
+      }else{
+        setMsgL("asmMsg","انتهى البرنامج (HALT) بعد "+cpu.instrs+" تعليمة و"+cpu.cycles+" دورة. CPI = "+fmt(cpu.instrs?cpu.cycles/cpu.instrs:0,3),
+          "Program finished (HALT) after "+cpu.instrs+" instructions and "+cpu.cycles+" cycles. CPI = "+fmt(cpu.instrs?cpu.cycles/cpu.instrs:0,3),"ok");
+        logEvent("انتهى البرنامج: "+cpu.instrs+" تعليمة، "+cpu.cycles+" دورة",
+                 "Program finished: "+cpu.instrs+" instructions, "+cpu.cycles+" cycles");
+      }
+      stopRun();
+    }
+  }
+  renderCurInstr();
+  if(!deferRender){renderCpu();renderDash();}
+  return true;
+}
+function stopRun(){S.running=false;if(S.timer){clearInterval(S.timer);S.timer=null;}
+  var b=$("runBtn");if(b)b.textContent=t("run");}
+function toggleRun(){
+  if(S.running){stopRun();renderCpu();renderDash();return;}
+  if(!ensureAssembled())return;
+  if(S.cpu.halted||S.limitReached){if(!doAssemble(false,"reset"))return;}
+  S.running=true;$("runBtn").textContent=t("pause");
+  var acc=0,last=performance.now();
+  S.timer=setInterval(function(){
+    var now=performance.now(),dt=(now-last)/1000;last=now;
+    var speed=Math.max(1,Math.min(60,parseInt($("speed").value,10)||8)); /* phases per second */
+    acc+=speed*dt;
+    var steps=Math.floor(acc);acc-=steps;
+    var ok=true;
+    for(var i=0;i<steps;i++){if(!stepPhase(true)){ok=false;break;}}
+    renderCpu();renderDash(); /* draw CPU once at end of tick */
+    if(!ok||S.cpu.halted)stopRun();
+  },50);
+}
+/* ---------- Cache UI ---------- */
+function parseAddrList(text){
+  var toks=String(text).split(/[\s,;]+/).filter(function(x){return x.length;}),out=[],bad=[],truncated=0;
+  toks.forEach(function(tok){var v=parseNum(tok,null);
+    if(v===null||v<0||v>65535){if(bad.length<10)bad.push(tok);}
+    else if(out.length>=5000)truncated++;
+    else out.push(v);});
+  return{addrs:out,bad:bad,truncated:truncated};
+}
+function cacheCfg(){
+  var warns=[];
+  var hit=clampWarn(parseFloat($("cHitTime").value),0,1000,"زمن الإصابة","Hit time",warns);
+  var miss=clampWarn(parseFloat($("cMissPen").value),0,100000,"عقوبة الإخفاق","Miss penalty",warns);
+  if(hit===0)warns.push(["زمن إصابة صفر — AMAT قد يبدو متفائلاً","Zero hit time — AMAT may look optimistic"]);
+  if(miss===0)warns.push(["عقوبة إخفاق صفر — AMAT = زمن الإصابة فقط","Zero miss penalty — AMAT equals hit time only"]);
+  return{cfg:{lines:parseInt($("cLines").value,10),block:parseInt($("cBlock").value,10),
+    assoc:parseInt($("cAssoc").value,10),policy:$("cPolicy").value,
+    seed:parseInt($("cSeed").value,10)||0,hitTime:hit,missPenalty:miss},warns:warns};
+}
+function runCache(addrs,srcAr,srcEn,opts){
+  opts=opts||{};
+  var warnAr=(opts.warnAr||""),warnEn=(opts.warnEn||"");
+  if(!addrs.length){
+    S.cache=null;S.stale.cache=false;
+    setMsgL("cMsg","لا عناوين صالحة للتشغيل."+(warnAr?" "+warnAr:""),
+      "No valid addresses to run."+(warnEn?" "+warnEn:""),"err");
+    logEvent("فشل تشغيل الكاش: لا عناوين صالحة","Cache run failed: no valid addresses");
+    renderCache();renderDash();return;
+  }
+  var cc=cacheCfg(),cfg=cc.cfg,res;
+  cc.warns.forEach(function(w){warnAr+=(warnAr?" ":"")+w[0]+".";warnEn+=(warnEn?" ":"")+w[1]+".";});
+  try{res=simulateCache(addrs,cfg);}
+  catch(e){S.cache=null;S.stale.cache=false;
+    setMsgL("cMsg",trErr(e.message)+(warnAr?" "+warnAr:""),e.message+(warnEn?" "+warnEn:""),"err");
+    logEvent("فشل تشغيل الكاش: "+e.message,"Cache run failed: "+e.message);
+    renderCache();renderDash();return;}
+  S.cache=res;S.cacheSrc=srcEn;S.cacheSrcAr=srcAr;S.cacheCfgUsed=cfg;
+  S.stale.cache=false;S.isDefault.cache=!!opts.isDefault;pushHistory();
+  setMsgL("cMsg","المصدر: "+srcAr+" · "+res.total+" وصولاً."+(warnAr?" ⚠ "+warnAr:""),
+    "Source: "+srcEn+" · "+res.total+" accesses."+(warnEn?" ⚠ "+warnEn:""),warnAr?"warn-t":"ok");
+  logEvent("كاش ("+srcAr+"): إصابة "+pct(res.hitRate)+"، AMAT "+fmt(res.amat,2)+" دورة",
+           "Cache ("+srcEn+"): hit "+pct(res.hitRate)+", AMAT "+fmt(res.amat,2)+" cycles");
+  renderCache();renderDash();
+}
+function renderCache(){
+  var res=S.cache,box=$("cStats");if(!box)return;box.textContent="";
+  var banner=staleBanner("cache");if(banner)box.appendChild(banner);
+  if(!res){box.appendChild(el("p",L("شغّل الكاش لعرض النتائج.","Run the cache to see results."),"sub"));
+    $("cSetsTable").textContent="";$("cLog").textContent="";drawBars($("cacheChart"),[],[],"#2ee6a8");return;}
+  box.appendChild(el("p",L("المصدر: ","Source: ")+(lang==="ar"?S.cacheSrcAr:S.cacheSrc),"sub"));
+  var lines=[
+    [L("الوصولات","Accesses"),res.total],[L("إصابات Hits","Hits"),res.hits],
+    [L("إخفاقات Misses","Misses"),res.misses],[L("نسبة الإصابة","Hit rate"),pct(res.hitRate)],
+    [L("نسبة الإخفاق","Miss rate"),pct(res.missRate)],["AMAT",fmt(res.amat,3)+" "+L("دورة","cycles")],
+    [L("المجموعات Sets","Sets"),res.sets],
+    [L("بتات tag/index/offset","tag/index/offset bits"),res.tagBits+"/"+res.idxBits+"/"+res.offBits]];
+  var tb=el("table");
+  lines.forEach(function(r){var tr=el("tr");tr.appendChild(el("td",r[0]));tr.appendChild(el("td",String(r[1]),"mono"));tb.appendChild(tr);});
+  box.appendChild(tb);
+  drawBars($("cacheChart"),[L("إصابة","Hits"),L("إخفاق","Misses")],[res.hits,res.misses],"#2ee6a8");
+  var st=$("cSetsTable");st.textContent="";
+  var hr=el("tr");hr.appendChild(el("th",L("المجموعة","Set")));
+  for(var w=0;w<res.cache[0].length;w++)hr.appendChild(el("th","Way "+w+" (tag)"));
+  st.appendChild(hr);
+  res.cache.forEach(function(ways,i){var tr=el("tr");tr.appendChild(el("td",String(i),"mono"));
+    ways.forEach(function(way){tr.appendChild(el("td",way.valid?hex(way.tag,Math.ceil(res.tagBits/4)):"— "+L("فارغ","empty"),"mono"));});
+    st.appendChild(tr);});
+  var lg=$("cLog");lg.textContent="";
+  res.log.slice(-60).reverse().forEach(function(r){
+    lg.appendChild(el("div","addr "+r.addr+" ("+hex(r.addr)+") tag="+r.tag+" index="+r.index+" offset="+r.offset+" → "+
+      (r.hit?"HIT":"MISS")+(r.evictedTag!=null?" · "+L("أُخرج tag ","evicted tag ")+r.evictedTag:"")));});
+}
+function genCachePattern(kind,count,seed){
+  var out=[],i;
+  if(kind==="seq"){for(i=0;i<count;i++)out.push(i);} /* step 1: spatial locality within blocks */
+  else if(kind==="loop"){var base=[0,1,2,3,64,65,66,67];for(i=0;i<count;i++)out.push(base[i%base.length]);}
+  else{var rnd=mulberry32(seed);for(i=0;i<count;i++)out.push(Math.floor(rnd()*256));}
+  return out;
+}
+/* ---------- Pipeline UI ---------- */
+function runPipeline(opts){
+  opts=opts||{};
+  var asm=assemble($("pipeCode").value);
+  if(!asm.ok){S.pipe=null;S.pipeAlt=null;S.stale.pipe=false;
+    setMsgL("pipeMsg","خطأ تجميع ("+(asm.errorCount||asm.errors.length)+"): "+fmtAsmErrorsAr(asm),
+      "Assembly error ("+(asm.errorCount||asm.errors.length)+"): "+fmtAsmErrorsEn(asm),"err");
+    logEvent("فشل خط الأنابيب: خطأ تجميع","Pipeline failed: assembly error");
+    renderPipeline();renderDash();return;}
+  var instrs=asm.instrs.slice(0,40);
+  if(!instrs.length){S.pipe=null;S.pipeAlt=null;
+    setMsgL("pipeMsg","لا تعليمات.","No instructions.","err");renderPipeline();renderDash();return;}
+  var fwd=$("pipeFwd").checked;
+  S.pipe=simulatePipeline(instrs,fwd);
+  S.pipeAlt=simulatePipeline(instrs,!fwd);
+  S.stale.pipe=false;if(opts.isDefault!=null)S.isDefault.pipe=!!opts.isDefault;
+  else if(!opts.keepDefault)S.isDefault.pipe=false;
+  var truncAr=asm.instrs.length>40?" (عُرضت أول 40 من "+asm.instrs.length+")":"";
+  var truncEn=asm.instrs.length>40?" (first 40 of "+asm.instrs.length+" shown)":"";
+  setMsgL("pipeMsg","جُدولت "+instrs.length+" تعليمة ثابتة كما كُتبت"+truncAr+".",
+    "Scheduled "+instrs.length+" static instructions as written"+truncEn+".","ok");
+  logEvent("خط أنابيب: "+S.pipe.totalCycles+" دورة، stalls "+S.pipe.stalls+"، flushes "+S.pipe.flushes+" ("+(fwd?"مع":"بدون")+" forwarding)",
+           "Pipeline: "+S.pipe.totalCycles+" cycles, stalls "+S.pipe.stalls+", flushes "+S.pipe.flushes+" ("+(fwd?"with":"without")+" forwarding)");
+  renderPipeline();renderDash();
+}
+function renderPipeline(){
+  var box=$("pipeStats");if(!box)return;box.textContent="";
+  var banner=staleBanner("pipe");if(banner)box.appendChild(banner);
+  if(!S.pipe){drawBars($("pipeChart"),[],[],"#7dd3fc");$("pipeTable").textContent="";return;}
+  var a=S.pipe,b=S.pipeAlt;
+  var withF=a.forwarding?a:b,withoutF=a.forwarding?b:a;
+  var tb=el("table");
+  var hr=el("tr");["",L("مع Forwarding","With forwarding"),L("بدون Forwarding","Without forwarding")].forEach(function(h){hr.appendChild(el("th",h));});
+  tb.appendChild(hr);
+  [[L("دورات كلية","Total cycles"),withF.totalCycles,withoutF.totalCycles],
+   [L("توقفات Stalls","Stalls"),withF.stalls,withoutF.stalls],
+   [L("فقاعات تفرع Flushes","Branch flushes"),withF.flushes,withoutF.flushes],
+   ["CPI ("+L("شامل الملء","incl. fill")+")",fmt(withF.cpi,3),fmt(withoutF.cpi,3)],
+   [L("تسريع مقابل 5 دورات/تعليمة","Speedup vs 5-cycle single-cycle"),fmt(withF.speedupVsSingle,2)+"×",fmt(withoutF.speedupVsSingle,2)+"×"]
+  ].forEach(function(r){var tr=el("tr");tr.appendChild(el("td",r[0]));
+    tr.appendChild(el("td",String(r[1]),"mono"));tr.appendChild(el("td",String(r[2]),"mono"));tb.appendChild(tr);});
+  box.appendChild(tb);
+  drawBars($("pipeChart"),[L("مع Fwd","With fwd"),L("بدون Fwd","Without fwd")],
+    [withF.totalCycles,withoutF.totalCycles],"#7dd3fc");
+  var pt=$("pipeTable");pt.textContent="";
+  var hr2=el("tr");hr2.appendChild(el("th",L("التعليمة","Instruction")));
+  for(var c=1;c<=a.totalCycles;c++)hr2.appendChild(el("th",String(c)));
+  pt.appendChild(hr2);
+  a.rows.forEach(function(r){
+    var tr=el("tr");tr.appendChild(el("td",r.text,"mono"));
+    var cell={};
+    function span(stage,from,to){for(var cy=from;cy<=to;cy++)cell[cy]={t:stage,cls:"stg "+stage,extra:cy>from};}
+    span("IF",r.IF,r.ID-1);span("ID",r.ID,r.EX-1);
+    cell[r.EX]={t:"EX",cls:"stg EX"};cell[r.MEM]={t:"MEM",cls:"stg MEM"};cell[r.WB]={t:"WB",cls:"stg WB"};
+    /* mark the last r.stall extra (held) cycles as stall; earlier extras are hold */
+    var extras=[];
+    for(var cy2=r.IF;cy2<r.WB;cy2++)if(cell[cy2]&&cell[cy2].extra)extras.push(cy2);
+    extras.forEach(function(cy3,idx){
+      if(idx>=extras.length-r.stall)cell[cy3]={t:"stall",cls:"stall"};
+      else cell[cy3]={t:"hold",cls:"hold"};
+    });
+    if(r.flushBefore===2){cell[r.IF-2]={t:"flush",cls:"flush"};cell[r.IF-1]={t:"flush",cls:"flush"};}
+    for(var cyc=1;cyc<=a.totalCycles;cyc++){
+      if(cell[cyc])tr.appendChild(el("td",cell[cyc].t,cell[cyc].cls));
+      else tr.appendChild(el("td",""));
+    }
+    pt.appendChild(tr);
+  });
+}
+/* ---------- Branch UI ---------- */
+var BR_NAMES={"static-taken":function(){return L("ثابت: مأخوذ","Static taken");},
+"static-not-taken":function(){return L("ثابت: غير مأخوذ","Static not-taken");},
+"1-bit":function(){return "1-bit";},"2-bit":function(){return L("2-bit مشبّع","2-bit saturating");},
+"gshare":function(){return "gshare";}};
+function runBranch(seq,srcAr,srcEn,opts){
+  opts=opts||{};
+  var warnAr=opts.warnAr||"",warnEn=opts.warnEn||"";
+  if(!seq.length){S.branch=null;S.stale.branch=false;
+    setMsgL("brMsg","لا نتائج تفرع صالحة."+(warnAr?" "+warnAr:""),
+      "No valid branch outcomes."+(warnEn?" "+warnEn:""),"err");
+    logEvent("فشل المتنبئات: لا نتائج صالحة","Branch predictors failed: no valid outcomes");
+    renderBranch();renderDash();return;}
+  S.branch=predictBranches(seq);S.branchSeq=seq;S.branchSrc=srcEn;S.branchSrcAr=srcAr;
+  S.stale.branch=false;S.isDefault.branch=!!opts.isDefault;pushHistory();
+  var best=S.branch.reduce(function(m,b){return b.acc>m.acc?b:m;},S.branch[0]);
+  setMsgL("brMsg","المصدر: "+srcAr+" · "+seq.length+" تفرعاً. الأفضل: "+(lang==="ar"?BR_NAMES[best.name]():best.name)+" "+pct(best.acc)+(warnAr?" ⚠ "+warnAr:""),
+    "Source: "+srcEn+" · "+seq.length+" branches. Best: "+best.name+" "+pct(best.acc)+(warnEn?" ⚠ "+warnEn:""),warnAr?"warn-t":"ok");
+  logEvent("متنبئات التفرع ("+srcAr+"): الأفضل "+best.name+" "+pct(best.acc),
+           "Branch predictors ("+srcEn+"): best "+best.name+" "+pct(best.acc));
+  renderBranch();renderDash();
+}
+function renderBranch(){
+  var tb=$("brTable");if(!tb)return;tb.textContent="";
+  if(!S.branch){drawBars($("brChart"),[],[],"#c084fc");return;}
+  var banner=staleBanner("branch");
+  if(banner){var br0=el("tr");var td0=el("td");td0.colSpan=4;td0.appendChild(banner);br0.appendChild(td0);tb.appendChild(br0);}
+  var hr=el("tr");[L("المتنبئ","Predictor"),L("صحيح","Correct"),L("الكل","Total"),L("الدقة","Accuracy")].forEach(function(h){hr.appendChild(el("th",h));});
+  tb.appendChild(hr);
+  S.branch.forEach(function(b){var tr=el("tr");
+    tr.appendChild(el("td",BR_NAMES[b.name]()));tr.appendChild(el("td",String(b.correct),"mono"));
+    tr.appendChild(el("td",String(b.total),"mono"));tr.appendChild(el("td",pct(b.acc),"mono"));tb.appendChild(tr);});
+  drawBars($("brChart"),S.branch.map(function(b){return BR_NAMES[b.name]();}),
+    S.branch.map(function(b){return b.acc*100;}),"#c084fc",100);
+}
+function parseBranchSeq(text){
+  var out=[],bad=0,truncated=0;
+  String(text).toUpperCase().split("").forEach(function(c){
+    if(c==="T"||c==="1"||c==="N"||c==="0"){
+      if(out.length>=2000)truncated++;
+      else out.push({taken:(c==="T"||c==="1"),pc:0}); /* one repeated branch at fixed PC */
+    }
+    else if(" \n\r\t,;".indexOf(c)<0)bad++;
+  });
+  return{seq:out,bad:bad,truncated:truncated};
+}
+function genBranchSeq(kind,count,seed){
+  var out=[],i,rnd=mulberry32(seed);
+  for(i=0;i<count;i++){
+    var taken;
+    if(kind==="alt")taken=i%2===0;
+    else if(kind==="loop")taken=(i%10)!==9;
+    else taken=rnd()<0.8;
+    out.push({taken:taken,pc:0}); /* fixed PC: one repeated branch */
+  }
+  return out;
+}
+/* ---------- Logic UI ---------- */
+var gateState={a:0,b:1};
+function gateEval(type,a,b){
+  switch(type){case "AND":return a&b;case "OR":return a|b;case "XOR":return a^b;
+    case "NAND":return (a&b)?0:1;case "NOR":return (a|b)?0:1;case "NOT":return a?0:1;}
+  return 0;
+}
+function renderGate(){
+  var type=$("gateSel").value,a=gateState.a,b=gateState.b,out=gateEval(type,a,b);
+  $("gateA").textContent="A = "+a;$("gateB").textContent="B = "+b;
+  $("gateA").setAttribute("aria-pressed",a?"true":"false");
+  $("gateB").setAttribute("aria-pressed",b?"true":"false");
+  $("gateB").disabled=type==="NOT";
+  $("gateLamp").className="lamp"+(out?" on":"");
+  $("gateOut").textContent="Y = "+out;
+  var svg=$("gateSvg");svg.textContent="";
+  svg.setAttribute("aria-label",L("بوابة ","Logic gate ")+type+" A="+a+(type==="NOT"?"":" B="+b)+" Y="+out);
+  var NS="http://www.w3.org/2000/svg";
+  function mk(tag,attrs,text){var e=document.createElementNS(NS,tag);
+    for(var k in attrs)e.setAttribute(k,attrs[k]);if(text)e.textContent=text;svg.appendChild(e);return e;}
+  var colA=a?"#2ee6a8":"#a9c3dc",colB=b?"#2ee6a8":"#a9c3dc",colY=out?"#2ee6a8":"#a9c3dc";
+  var inX=(type==="OR"||type==="NOR")?132:(type==="XOR"?148:110);
+  mk("line",{x1:48,y1:45,x2:inX,y2:45,stroke:colA,"stroke-width":4});
+  if(type!=="NOT")mk("line",{x1:48,y1:105,x2:inX,y2:105,stroke:colB,"stroke-width":4});
+  mk("text",{x:2,y:50,fill:colA,"font-size":15},"A="+a);
+  if(type!=="NOT")mk("text",{x:2,y:110,fill:colB,"font-size":15},"B="+b);
+  var shape;
+  if(type==="AND"||type==="NAND")shape="M110,25 L165,25 A50,50 0 0 1 165,125 L110,125 Z";
+  else if(type==="OR"||type==="NOR")shape="M110,25 Q140,75 110,125 Q185,125 215,75 Q185,25 110,25 Z";
+  else if(type==="XOR")shape="M125,25 Q155,75 125,125 Q200,125 230,75 Q200,25 125,25 Z";
+  else shape="M110,30 L210,75 L110,120 Z";
+  mk("path",{d:shape,fill:"rgba(46,230,168,.10)",stroke:"#7dd3fc","stroke-width":3});
+  if(type==="XOR")mk("path",{d:"M108,25 Q138,75 108,125",fill:"none",stroke:"#7dd3fc","stroke-width":3});
+  var outX=(type==="AND"||type==="NAND"||type==="OR"||type==="NOR")?215:(type==="NOT"?210:230);
+  var inverted=(type==="NAND"||type==="NOR"||type==="NOT");
+  if(inverted)mk("circle",{cx:outX+9,cy:75,r:9,fill:"none",stroke:"#7dd3fc","stroke-width":3});
+  var lx=inverted?outX+18:outX;
+  mk("line",{x1:lx,y1:75,x2:296,y2:75,stroke:colY,"stroke-width":4});
+  mk("text",{x:158,y:82,fill:"#e8f4ff","font-size":17,"text-anchor":"middle","font-weight":"bold"},type);
+  mk("text",{x:316,y:62,fill:colY,"font-size":15,"text-anchor":"end"},"Y="+out);
+}
+function runLogic(){
+  try{
+    var e2=$("expr2").value.trim();
+    var res=truthTable($("expr1").value,e2||null);
+    S.logic=res;S.stale.logic=false;
+    if(res.equivalent===null)setMsgL("logicMsg","حُسب جدول الحقيقة.","Truth table computed.","ok");
+    else if(res.equivalent)setMsgL("logicMsg","✓ التعبيران متكافئان منطقياً على كل المدخلات.",
+      "✓ The two expressions are logically equivalent on all inputs.","ok");
+    else setMsgL("logicMsg","✗ التعبيران غير متكافئين — انظر الصفوف المختلفة.",
+      "✗ The expressions are not equivalent — see differing rows.","err");
+    logEvent("جدول حقيقة: "+res.rows.length+" صف، Σm("+res.minterms.join(",")+")",
+             "Truth table: "+res.rows.length+" rows, Σm("+res.minterms.join(",")+")");
+    renderLogic();
+  }catch(e){S.logic=null;S.stale.logic=false;
+    var save=lang;lang="ar";var arErr=trErr(e.message);lang=save;
+    setMsgL("logicMsg","خطأ في التعبير: "+arErr,"Expression error: "+e.message,"err");
+    logEvent("فشل المنطق: "+e.message,"Logic failed: "+e.message);
+    renderLogic();}
+}
+function renderLogic(){
+  var res=S.logic,tb=$("ttTable");tb.textContent="";
+  var out=$("logicOut");out.textContent="";$("kmapOut").textContent="";
+  if(S.stale.logic&&res)out.appendChild(staleBanner("logic"));
+  if(!res)return;
+  var hr=el("tr");
+  res.vars.forEach(function(v){hr.appendChild(el("th",v));});
+  hr.appendChild(el("th","F1"));if(res.rows[0].out2!==null)hr.appendChild(el("th","F2"));
+  tb.appendChild(hr);
+  res.rows.forEach(function(r){var tr=el("tr");
+    res.vars.forEach(function(v){tr.appendChild(el("td",r.env[v]?"1":"0","mono"));});
+    tr.appendChild(el("td",r.out?"1":"0","mono"));
+    if(r.out2!==null)tr.appendChild(el("td",r.out2?"1":"0","mono"));
+    tb.appendChild(tr);});
+  out.appendChild(el("p","Σm("+res.minterms.join(", ")+") · "+L("متغيرات: ","Variables: ")+res.vars.join(", "),"mono"));
+  /* Karnaugh for 2 or 3 vars */
+  if(res.vars.length===2||res.vars.length===3){
+    var vs=res.vars,gray=[0,1,3,2];
+    var kt=el("table","kmap");
+    var colVars=vs.length===2?[vs[1]]:[vs[1],vs[2]];
+    var colCount=vs.length===2?2:4;
+    var hr2=el("tr");hr2.appendChild(el("th",vs[0]+" \\ "+colVars.join("")));
+    for(var c=0;c<colCount;c++){var code=vs.length===2?c:gray[c];
+      hr2.appendChild(el("th",code.toString(2).padStart(colVars.length,"0")));}
+    kt.appendChild(hr2);
+    for(var r2=0;r2<2;r2++){var tr2=el("tr");tr2.appendChild(el("th",String(r2)));
+      for(var c2=0;c2<colCount;c2++){var code2=vs.length===2?c2:gray[c2];
+        var mask=(r2<<(vs.length-1))|code2;
+        var row=res.rows[mask];
+        tr2.appendChild(el("td",(row&&row.out?"1":"0")+"  (m"+mask+")","mono"+(row&&row.out?" one":"")));}
+      kt.appendChild(tr2);}
+    $("kmapOut").appendChild(kt);
+    $("kmapOut").appendChild(el("p",L("الصفوف = "+vs[0]+"، الأعمدة = "+colVars.join("")+" بترتيب Gray؛ الخلايا المضيئة = 1.",
+      "Rows = "+vs[0]+", columns = "+colVars.join("")+" in Gray-code order; highlighted cells = 1."),"sub"));
+  }else{
+    $("kmapOut").appendChild(el("p",L("خريطة كارنوف معروضة لمتغيرين أو ثلاثة؛ تعبيرك فيه "+res.vars.length+" متغيرات — جدول الحقيقة أعلاه كامل.",
+      "Karnaugh map shown for two or three variables; your expression has "+res.vars.length+" — the truth table above is complete."),"sub"));
+  }
+}
+/* ---------- Converters / theory ---------- */
+function runConv(){
+  var raw=$("convIn").value.trim(),base=parseInt($("convBase").value,10),bits=parseInt($("convBits").value,10);
+  var v=null,m;
+  if((m=/^([+-]?)0[xX]([0-9a-fA-F]+)$/.exec(raw)))v=(m[1]==="-"?-1:1)*parseInt(m[2],16);
+  else if((m=/^([+-]?)0[bB]([01]+)$/.exec(raw)))v=(m[1]==="-"?-1:1)*parseInt(m[2],2);
+  else if(base===10&&/^[+-]?[0-9]+$/.test(raw))v=parseInt(raw,10);
+  else if(base===16&&/^[+-]?[0-9a-fA-F]+$/.test(raw))v=(raw.charAt(0)==="-"?-1:1)*parseInt(raw.replace(/^[+-]/,""),16);
+  else if(base===2&&/^[+-]?[01]+$/.test(raw))v=(raw.charAt(0)==="-"?-1:1)*parseInt(raw.replace(/^[+-]/,""),2);
+  var box=$("convOut");
+  if(v===null||!isFinite(v)){box.textContent="";
+    setMsgL("convMsg","إدخال غير صالح لهذا النظام (تقبل البادئات 0x/0X و0b/0B و+).",
+      "Invalid input for this base (0x/0X, 0b/0B and + prefixes are accepted).","err");
+    logEvent("فشل المحوّل: إدخال غير صالح","Converter failed: invalid input");return;}
+  var min=-Math.pow(2,bits-1),max=Math.pow(2,bits)-1;
+  if(v<min||v>max){box.textContent="";
+    setMsgL("convMsg","القيمة خارج نطاق "+bits+" بت ("+min+".."+max+").",
+      "Value out of "+bits+"-bit range ("+min+".."+max+").","err");return;}
+  var r=toTwos(v,bits);setMsgL("convMsg","","","ok");
+  box.textContent="";
+  [[L("موقّع Signed","Signed"),r.signed],[L("غير موقّع Unsigned","Unsigned"),r.unsigned],
+   [L("ثنائي Binary","Binary"),r.bin.replace(/(.{4})/g,"$1 ").trim()],
+   [L("ست عشري Hex","Hex"),"0x"+r.hex],[L("ثماني Octal","Octal"),"0o"+r.oct]
+  ].forEach(function(p){box.appendChild(el("div",p[0]+" = "+p[1]));});
+}
+function runIeee(){
+  var raw=$("ieeeIn").value.trim(),box=$("ieeeOut");box.textContent="";
+  var r=null,warnAr="",warnEn="";
+  var hexM=/^0[xX]([0-9a-fA-F]+)$/.exec(raw);
+  if(hexM){
+    if(hexM[1].length>8){
+      setMsgL("ieeeMsg","الترميز الست عشري أطول من 8 أرقام (32 بت) — مرفوض صراحة، لا قصّ صامت.",
+        "Hex encoding longer than 8 digits (32 bits) — explicitly rejected, never silently truncated.","err");
+      logEvent("فشل IEEE: ترميز أطول من 8 أرقام","IEEE failed: encoding longer than 8 digits");return;}
+    r=ieee754FromBits(parseInt(hexM[1],16)); /* decode from bits: NaN payload preserved */
+  }else if(/^[+-]?(nan|infinity|inf)$/i.test(raw)){
+    r=ieee754(raw.toLowerCase().indexOf("nan")>=0?NaN:(raw.charAt(0)==="-"?-Infinity:Infinity));
+  }else{
+    var x=Number(raw);
+    if(raw===""||isNaN(x)){
+      setMsgL("ieeeMsg","أدخل عدداً عشرياً صالحاً أو NaN/Infinity أو 0x........ (حتى 8 أرقام).",
+        "Enter a valid decimal number, NaN/Infinity, or 0x........ (up to 8 digits).","err");return;}
+    r=ieee754(x);
+    if(r.overflow){warnAr="تنبيه: فيض overflow — العدد أكبر من أكبر float32 فصار Infinity مصنّفاً.";
+      warnEn="Warning: overflow — beyond the largest float32, became classified Infinity.";}
+    else if(r.underflow){warnAr="تنبيه: نقص underflow — العدد أصغر من أصغر normal فصار subnormal/صفراً مصنّفاً.";
+      warnEn="Warning: underflow — below the smallest normal, became classified subnormal/zero.";}
+  }
+  setMsgL("ieeeMsg",warnAr,warnEn,warnAr?"warn-t":"ok");
+  var clsAr={zero:"صفر zero",subnormal:"دون طبيعي subnormal",normal:"طبيعي normal",infinity:"لانهاية infinity",nan:"ليس عدداً NaN"}[r.class];
+  var valStr=r.class==="nan"?("NaN (payload 0x"+r.payload.toString(16).toUpperCase()+")"):
+    r.class==="infinity"?((r.sign?"−":"+")+"Infinity"):
+    (r.class==="zero"&&r.sign?"-0":String(r.value));
+  var expStr=r.expEffective===null?
+    (r.exp+" ("+L("خاص: لا أس فعال","special: no effective exponent")+")"):
+    (r.exp+" ("+L("الأس بعد إزالة الانحياز","exponent after removing bias")+" = "+r.expEffective+")");
+  [[L("القيمة Value","Value"),valStr],
+   [L("التصنيف Class","Class"),lang==="ar"?clsAr:r.class],
+   ["Hex","0x"+r.hex],
+   [L("البتات Bits","Bits"),r.bin.replace(/(.{4})/g,"$1 ").trim()],
+   [L("الإشارة Sign","Sign"),r.sign+(r.sign?" (−)":" (+)")],
+   [L("الأس Exponent","Exponent"),expStr],
+   [L("الكسر Fraction","Fraction"),"0x"+r.mantissa.toString(16).toUpperCase().padStart(6,"0")]
+  ].forEach(function(p){box.appendChild(el("div",p[0]+" = "+p[1]));});
+}
+function renderAmdahl(){
+  var f=parseInt($("amdF").value,10)/100,s=parseInt($("amdS").value,10);
+  var cap=f>=1?L(" · f=1: التسريع = s تماماً ولا حدّ منتهٍ كلما كبر s"," · f=1: speedup equals s exactly, with no finite cap as s grows"):
+    " · "+L("الحد الأقصى","cap")+" 1/(1−f) = "+fmt(1/(1-f),2)+"×";
+  $("amdOut").textContent="f = "+f.toFixed(2)+" · s = "+s+"× → Speedup = "+fmt(amdahl(f,s),3)+"×"+cap;
+  var labels=[],vals=[];
+  [1,2,4,8,16,32,64,100].forEach(function(sv){labels.push(sv+"×");vals.push(amdahl(f,sv));});
+  drawBars($("amdChart"),labels,vals,"#fbbf24");
+}
+function renderTheory(){
+  var box=$("theoryBody");box.textContent="";
+  var eqs=[
+    ["CPI / IPC","CPI = Cycles / Instructions · IPC = 1 / CPI · CPU time = Instructions × CPI / Clock rate",
+     "زمن المعالج = عدد التعليمات × CPI ÷ تردد الساعة. CPI هنا من نموذج الدورات المبسّط الموثق في قسم المعالج، وIPC مقلوبه.",
+     "CPU time = instructions × CPI ÷ clock rate. CPI here comes from the documented simplified cycle model in the CPU section, and IPC is its inverse."],
+    ["AMAT","AMAT = Hit time + Miss rate × Miss penalty",
+     "متوسط زمن الوصول للذاكرة بالدورات. يُحسب في قسم الكاش من إعداداتك ونتائجك الفعلية؛ وصولات المعالج بيانات/مكدس فقط بدون جلب تعليمات.",
+     "Average memory access time in cycles, computed in the cache section from your settings and actual results; CPU accesses are data/stack only, without instruction fetch."],
+    ["Amdahl","Speedup = 1 / ((1 − f) + f / s)",
+     "f الجزء القابل للتسريع وs تسريعه؛ الحد الأقصى 1/(1−f) مهما كبر s، إلا f=1 فالتسريع = s بلا حد منتهٍ. جرّب الحاسبة أعلاه.",
+     "f is the accelerable fraction and s its speedup; the cap is 1/(1−f) however large s grows, except f=1 where speedup equals s with no finite cap. Try the calculator above."],
+    ["Pipeline","Cycles = N + 4 + stalls + flushes · Speedup vs 5-cycle = 5N / (N + 4 + stalls + flushes) · CPI = Cycles / N (incl. fill)",
+     "فقاعات التفرع flushes ثابتة 2 لكل تفرع له تالٍ (الحسم في EX) وتدخل معادلة التسريع النظرية، وstalls هي باقي التأخير. افتراضات: كتابة سجلات بالنصف الأول، كلمتان تُجلبان مرة في IF، بيانات STORE في EX. تعريف التفرع هنا يشمل CALL/RET بخلاف قسم المتنبئ (شرطي+JMP).",
+     "Branch flushes are exactly 2 per branch with a successor (resolved in EX) and enter the theoretical speedup equation; stalls are the remaining delay. Assumptions: write-first-half register file, two-word instructions fetched once in IF, STORE data needed in EX. Branch here includes CALL/RET, unlike the predictor section (conditional + JMP)."],
+    ["Cache addressing","address = [ tag | index | offset ] · sets = lines / associativity",
+     "offset يختار الكلمة داخل البلوك (نمط تسلسلي خطوة 1 يبيّن spatial locality)، index يختار المجموعة، tag يُقارن داخلها. كاش أحادي المستوى فقط.",
+     "Offset selects the word inside the block (the step-1 sequential pattern shows spatial locality), index selects the set, and tag is compared within it. Single-level cache only."],
+    ["Branch predictors","1-bit: last outcome · 2-bit: saturating counter 0..3, predict taken iff ≥2 · gshare: table[(PC XOR GHR) & 15]",
+     "الابتداء: 1-bit على not-taken، عدادات 2-bit/gshare على 1 (weakly not-taken)، GHR على 0 — فالنتائج الأولى تحمل أثر البداية الباردة. السلسلة اليدوية/المولدة PC ثابت لتفرع واحد متكرر.",
+     "Initial state: 1-bit not-taken, 2-bit/gshare counters at 1 (weakly not-taken), GHR at 0 — early outcomes carry the cold-start effect. Manual/generated sequences use a fixed PC for one repeated branch."],
+    ["CPU vs pipeline model","CPU section: Fetch → Decode → Execute (3 phases) · Pipeline section: IF → ID → EX → MEM → WB (5 stages)",
+     "نموذجان تعليميان لنفس ISA: الأول تنفيذ فعلي خطوة بخطوة، والثاني جدولة ثابتة لتسلسل. لا يُدّعى أن أيّاً منهما معالج تجاري.",
+     "Two teaching models for the same ISA: the first is real step-by-step execution, the second a static sequence schedule. Neither claims to be a commercial processor."]];
+  eqs.forEach(function(e){var d=el("div",null,"eq");
+    d.appendChild(el("strong",e[0]));d.appendChild(el("div",e[1],"mono"));
+    d.appendChild(el("div",lang==="ar"?e[2]:e[3]));box.appendChild(d);});
+  box.appendChild(el("h3",L("حدود النموذج (بصدق)","Model limits (honestly)")));
+  var limits=lang==="ar"?[
+    "معالج تعليمي مبسّط 16-bit بذاكرة 256 كلمة — لا يمثّل أي معالج تجاري ولا يقيس أداء عتاد حقيقي.",
+    "دورات التعليمات نموذج تدريسي ثابت (LOAD/STORE=3 …) لا يشمل تدرج ذاكرة حقيقياً ولا تنفيذاً خارج الترتيب.",
+    "الكاش مستوى واحد بلا كتابة مؤجلة/مباشرة مفصّلة وبلا تماسك متعدد الأنوية، ووصولات المعالج بيانات/مكدس فقط.",
+    "خط الأنابيب تسلسل ثابت كما كُتب، بعقوبة تفرع افتراضية موثقة، وبلا تنبؤ ديناميكي داخل الجدولة.",
+    "gshare مبسّط (16 مدخلاً، تاريخ 4-bit)؛ المعالجات الحقيقية أكبر وأعقد بكثير.",
+    "كل الأنماط المولّدة اصطناعية موسومة وببذرة معلنة — ليست قياسات."]:
+   ["A simplified 16-bit educational CPU with 256-word memory — it represents no commercial processor and measures no real hardware.",
+    "Instruction cycles are a fixed teaching model (LOAD/STORE=3 …) with no real memory hierarchy timing or out-of-order execution.",
+    "The cache is single-level, without detailed write-back/write-through or multi-core coherence; CPU accesses are data/stack only.",
+    "The pipeline is a static sequence as written, with a documented assumed branch penalty and no dynamic prediction inside scheduling.",
+    "gshare is simplified (16 entries, 4-bit history); real processors are far larger and more complex.",
+    "All generated patterns are labeled synthetic with a declared seed — not measurements."];
+  var ul=el("ul");limits.forEach(function(x){ul.appendChild(el("li",x));});box.appendChild(ul);
+  box.appendChild(el("h3",L("مراجع علمية","Scientific references")));
+  var refs=["Patterson & Hennessy — Computer Organization and Design (RISC-V/MIPS editions).",
+    "Hennessy & Patterson — Computer Architecture: A Quantitative Approach.",
+    "M. Morris Mano & Michael Ciletti — Digital Design.",
+    "Andrew S. Tanenbaum — Structured Computer Organization.",
+    "IEEE Std 754 — Floating-Point Arithmetic."];
+  var ul2=el("ul");refs.forEach(function(x){ul2.appendChild(el("li",x));});box.appendChild(ul2);
+}
+/* ---------- Export ---------- */
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function csvCell(v){
+  var s=String(v==null?"":v);
+  if(/^[=+\-@\t\r]/.test(s))s="'"+s; /* neutralize spreadsheet formula prefixes */
+  return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function toCsv(rows){return rows.map(function(r){return r.map(csvCell).join(",");}).join("\n");}
+/* ---------- Sabouna AI ---------- */
+var chatHistory=[];
+function addMsg(text,who){
+  var d=el("div",text,"msg "+who);$("msgs").appendChild(d);
+  $("msgs").scrollTop=$("msgs").scrollHeight;return d;
+}
+function quickQuestions(){
+  return lang==="ar"?["ما حالة المعالج الحية؟","اشرح CPI وAMAT","كيف أستخدم المجمّع؟","ما دقة متنبئات التفرع؟","من طوّر هذا المختبر؟"]
+    :["What is the live CPU state?","Explain CPI and AMAT","How do I use the assembler?","Branch predictor accuracy?","Who developed this lab?"];
+}
+function renderQuick(){
+  var box=$("quick");box.textContent="";
+  quickQuestions().forEach(function(q){var b=el("button",q);b.type="button";
+    b.onclick=function(){$("qin").value=q;askSabouna(q);};box.appendChild(b);});
+}
+function localAnswer(q){
+  var s=q.toLowerCase(),cpu=S.cpu;
+  /* reply language follows the question language when detectable */
+  var qLang=/[\u0600-\u06FF]/.test(q)?"ar":(/[a-z]/.test(s)?"en":lang);
+  function Lq(ar,en){return qLang==="ar"?ar:en;}
+  var cpi=cpu.instrs?cpu.cycles/cpu.instrs:null;
+  /* identity: narrow, explicit patterns only */
+  if(/ما اسمك|اسمك ايه|من أنت|من انت|who are you|what is your name|your name/.test(s))
+    return Lq("أنا صابونة AI 🔴 مساعدك داخل هذا المختبر، طوّرني المطور مرتضى.",
+              "I am Sabouna AI 🔴 your assistant inside this lab, developed by Developer Mortada.");
+  if(/من طوّر|من طور|من صنعك|من صنع هذا|من عمل هذا المختبر|who (made|developed|created) (you|this|the lab)|developer of this/.test(s))
+    return Lq("طوّر هذا المختبر المطور مرتضى (Developer Mortada) ضمن MURTAZA ENGINEERING & TECHNOLOGY LABS. وأنا صابونة AI، مساعدك داخل المختبر.",
+             "This lab was developed by Developer Mortada (المطور مرتضى) in MURTAZA ENGINEERING & TECHNOLOGY LABS. I am Sabouna AI, your assistant inside the lab.");
+  if(/حالة المعالج|الحالة الحية|سجلات المعالج|live (cpu )?state|cpu state|registers now/.test(s))
+    return Lq("الحالة الحية الآن: PC="+cpu.pc+"، دورات="+cpu.cycles+"، تعليمات="+cpu.instrs+"، CPI="+fmt(cpi,3)+
+      "، السجلات R0–R7 = ["+cpu.regs.join(", ")+"]، الأعلام Z/N/C/V = "+cpu.flags.Z+"/"+cpu.flags.N+"/"+cpu.flags.C+"/"+cpu.flags.V+
+      (S.cache?"، إصابة الكاش "+pct(S.cache.hitRate)+" وAMAT "+fmt(S.cache.amat,2)+" دورة":"")+".",
+      "Live state now: PC="+cpu.pc+", cycles="+cpu.cycles+", instructions="+cpu.instrs+", CPI="+fmt(cpi,3)+
+      ", registers R0–R7 = ["+cpu.regs.join(", ")+"], flags Z/N/C/V = "+cpu.flags.Z+"/"+cpu.flags.N+"/"+cpu.flags.C+"/"+cpu.flags.V+
+      (S.cache?", cache hit "+pct(S.cache.hitRate)+" and AMAT "+fmt(S.cache.amat,2)+" cycles":"")+".");
+  if(/\bcpi\b|\bamat\b|\bipc\b/.test(s))
+    return Lq("CPI = الدورات ÷ التعليمات (عندك الآن "+fmt(cpi,3)+") وIPC مقلوبه. AMAT = زمن الإصابة + نسبة الإخفاق × عقوبة الإخفاق"+
+      (S.cache?" (عندك الآن "+fmt(S.cache.amat,2)+" دورة)":" — شغّل قسم الكاش لحسابه من بياناتك")+".",
+      "CPI = cycles ÷ instructions (yours now: "+fmt(cpi,3)+") and IPC is its inverse. AMAT = hit time + miss rate × miss penalty"+
+      (S.cache?" (yours now: "+fmt(S.cache.amat,2)+" cycles)":" — run the cache section to compute it from your data")+".");
+  if(/المجمّع|المجمع|assembler|assembly code|كيف أكتب كود|how do i use the assembler/.test(s))
+    return Lq("اختر عيّنة أو اكتب Assembly (LOAD/STORE/ADD/JZ/CALL… مع labels و.word)، اضغط «تجميع» لترى الثنائي/الست عشري، ثم «خطوة مرحلة» للمرور بـFetch ثم Decode ثم Execute، أو «تشغيل» بسرعة تختارها. أخطاء التجميع تظهر برقم السطر، وتعديل الكود يعيد تجميعه تلقائياً قبل التنفيذ.",
+             "Pick a sample or write Assembly (LOAD/STORE/ADD/JZ/CALL… with labels and .word), press Assemble to see binary/hex, then Step phase to walk Fetch → Decode → Execute, or Run at your chosen speed. Assembly errors show the line number, and edited code re-assembles automatically before execution.");
+  if(/قسم الكاش|cache section|نتيجة الكاش|cache result|إصابة الكاش/.test(s))
+    return Lq("قسم الكاش أحادي المستوى يحسب tag/index/offset ويحاكي LRU/FIFO/Random ببذرة معلنة."+
+      (S.cache?" نتيجتك الحالية: إصابة "+pct(S.cache.hitRate)+" ("+S.cache.hits+"/"+S.cache.total+")، AMAT "+fmt(S.cache.amat,2)+" دورة.":" شغّله بعناوينك أو من وصولات برنامج المعالج."),
+      "The single-level cache section computes tag/index/offset and simulates LRU/FIFO/Random with a declared seed."+
+      (S.cache?" Your current result: hit "+pct(S.cache.hitRate)+" ("+S.cache.hits+"/"+S.cache.total+"), AMAT "+fmt(S.cache.amat,2)+" cycles.":" Run it with your addresses or from CPU program accesses."));
+  if(/متنبئ|branch predictor|predictor accuracy|دقة التفرع/.test(s)){
+    if(S.branch){var best=S.branch.reduce(function(m,b){return b.acc>m.acc?b:m;},S.branch[0]);
+      return Lq("دقة المتنبئات على سلسلتك الحالية: "+S.branch.map(function(b){return BR_NAMES[b.name]()+" "+pct(b.acc);}).join("، ")+". الأفضل "+BR_NAMES[best.name]()+".",
+               "Predictor accuracy on your current sequence: "+S.branch.map(function(b){return b.name+" "+pct(b.acc);}).join(", ")+". Best: "+best.name+".");}
+    return Lq("شغّل قسم التنبؤ بالتفرع بسلسلة T/N أو من تنفيذ المعالج، وسأخبرك بدقة كل متنبئ من بياناتك الحية.",
+             "Run the branch prediction section with a T/N sequence or from CPU execution, and I will report each predictor's accuracy from your live data.");
+  }
+  if(/خط الأنابيب|pipeline|forwarding|stalls/.test(s))
+    return Lq("خط الأنابيب 5 مراحل IF/ID/EX/MEM/WB؛ forwarding يلغي معظم توقفات RAW عدا LOAD/POP-use."+
+      (S.pipe?" جدولتك الحالية: "+S.pipe.totalCycles+" دورة، stalls "+S.pipe.stalls+"، flushes "+S.pipe.flushes+"، CPI "+fmt(S.pipe.cpi,3)+".":" شغّل قسم خط الأنابيب لجدولة تسلسلك."),
+      "The pipeline has 5 stages IF/ID/EX/MEM/WB; forwarding removes most RAW stalls except LOAD/POP-use."+
+      (S.pipe?" Your current schedule: "+S.pipe.totalCycles+" cycles, stalls "+S.pipe.stalls+", flushes "+S.pipe.flushes+", CPI "+fmt(S.pipe.cpi,3)+".":" Run the pipeline section to schedule your sequence."));
+  if(/بوابات منطقية|خريطة كارنوف|logic gate|karnaugh|boolean algebra/.test(s))
+    return Lq("قسم المنطق يبني تعبيرات A–D بـAND/OR/NOT/XOR/NAND/NOR، يحسب جدول الحقيقة كاملاً، يتحقق من تكافؤ تعبيرين، ويرسم بوابة حية وخريطة كارنوف لمتغيرين/ثلاثة.",
+             "The logic section builds A–D expressions with AND/OR/NOT/XOR/NAND/NOR, computes the full truth table, checks two-expression equivalence, and draws a live gate plus Karnaugh maps for two/three variables.");
+  if(/هذا المختبر|what is this lab|about this lab|lab 05/.test(s))
+    return Lq("هذا LAB 05 — محاكي معمارية حاسوب جامعي: معالج 16-bit بمجمّع حقيقي، كاش أحادي المستوى، خط أنابيب، متنبئات تفرع، منطق بولي ومحوّلات. ابدأ من لوحة التحكم، جمّع عيّنة فيبوناتشي وشغّلها، ثم جرّب الكاش على وصولات البرنامج نفسه. نموذج تعليمي مبسّط موسوم، والعيّنات الاصطناعية موسومة.",
+             "This is LAB 05 — a university computer architecture simulator: 16-bit CPU with a real assembler, single-level cache, pipeline, branch predictors, Boolean logic and converters. Start at the dashboard, assemble and run the Fibonacci sample, then try the cache on that program's own accesses. It is a labeled simplified educational model, and synthetic samples are labeled.");
+  return null;
+}
+function askSabouna(q){
+  q=String(q||"").trim();if(!q||S.sending)return;
+  S.chatStarted=true;
+  addMsg(q,"me");$("qin").value="";
+  var local=localAnswer(q);
+  if(local){addMsg(local,"bot");chatHistory.push({role:"user",content:q},{role:"assistant",content:local});return;}
+  var qLang=/[\u0600-\u06FF]/.test(q)?"ar":"en";
+  var wait=addMsg(qLang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…","bot");
+  S.sending=true;$("sendBtn").disabled=true;
+  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},15000):null;
+  function done(){if(timer)clearTimeout(timer);S.sending=false;$("sendBtn").disabled=false;}
+  fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    signal:ctrl?ctrl.signal:undefined,
+    body:JSON.stringify({message:q,project:"LAB 05 Computer Architecture Simulator",lang:qLang,history:chatHistory.slice(-10)})
+  }).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(d){
+    done();
+    var reply=d&&(d.reply||d.answer);
+    if(!reply){wait.textContent=qLang==="ar"?I18N.ar.unavailable:I18N.en.unavailable;return;}
+    wait.textContent=reply;
+    chatHistory.push({role:"user",content:q},{role:"assistant",content:reply});
+  }).catch(function(){
+    done();
+    wait.textContent=qLang==="ar"?I18N.ar.unavailable:I18N.en.unavailable;
+    /* failed exchange is not saved to history */
+  });
+}
+/* ---------- Language ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.title=t("title");
+  document.querySelectorAll("[data-i18n]").forEach(function(e){e.textContent=t(e.getAttribute("data-i18n"));});
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("langBtn").setAttribute("aria-label",lang==="ar"?"Switch to English":"التبديل إلى العربية");
+  $("qin").placeholder=t("askPh");
+  $("qin").setAttribute("aria-label",L("سؤال لصابونة AI","Question for Sabouna AI"));
+  $("fab").setAttribute("aria-label",L("فتح صابونة AI","Open Sabouna AI"));
+  $("panel").setAttribute("aria-label",L("حوار صابونة AI","Sabouna AI chat"));
+  $("panelClose").setAttribute("aria-label",L("إغلاق","Close"));
+  $("runBtn").textContent=S.running?t("pause"):t("run");
+  $("speedOut").textContent=($("speed").value)+" /s";
+  var cap=document.querySelector(".mz-cap");
+  if(cap)cap.textContent=L("دائرة حية · حركة فورية","LIVE CIRCUIT · REAL-TIME MOTION");
+  var chartLabels={dashChart:L("رسم لوحة التحكم: CPI وIPC وإصابة الكاش بمقياس موحد","Dashboard chart: CPI, IPC and cache hit rate on a unified scale"),
+    cacheChart:L("رسم إصابات وإخفاقات الكاش","Cache hits and misses chart"),
+    pipeChart:L("رسم مقارنة خط الأنابيب مع وبدون forwarding","Pipeline comparison chart with and without forwarding"),
+    brChart:L("رسم دقة متنبئات التفرع","Branch predictor accuracy chart"),
+    amdChart:L("رسم تسريع أمدال","Amdahl speedup chart")};
+  Object.keys(chartLabels).forEach(function(id){var c=$(id);if(c)c.setAttribute("aria-label",chartLabels[id]);});
+  document.querySelectorAll(".scrollx").forEach(function(e){
+    e.setAttribute("aria-label",L("جدول قابل للتمرير أفقياً","Horizontally scrollable table"));});
+  document.querySelectorAll(".default-note[data-kind]").forEach(function(e){
+    e.textContent=L("مثال افتراضي قابل للتحرير — عدّله وشغّل القسم.","Editable default example — edit it and run the section.");});
+  /* stored bilingual status messages */
+  Object.keys(S.msgs).forEach(function(id){var m=S.msgs[id];var e=$(id);
+    if(e){e.textContent=lang==="ar"?m.ar:m.en;e.className=m.cls;}});
+  ensureHeadingIcons();
+  updateDirtyNote();renderCurInstr();
+  renderIsa();renderBin();renderCpu();renderDash();renderCache();renderPipeline();
+  renderBranch();renderLogic();renderGate();renderTheory();renderLog();renderQuick();renderAmdahl();
+  if($("convOut").children.length||($("convMsg").textContent))runConv();
+  if($("ieeeOut").children.length||($("ieeeMsg").textContent))runIeee();
+  /* greeting follows language until a real conversation starts */
+  if(!S.chatStarted&&$("msgs").children.length===1)
+    $("msgs").children[0].textContent=greetingText();
+}
+function ensureHeadingIcons(){
+  document.querySelectorAll("section h2").forEach(function(h){
+    if(h.querySelector("svg.ic"))return;
+    var span=document.createElement("span");span.innerHTML=KPI_ICON;
+    h.insertBefore(span.firstChild,h.firstChild);
+  });
+}
+function greetingText(){
+  return L("أهلاً! أنا صابونة AI 🔴 اسألني عن المختبر أو حالة المعالج الحية، أو أي سؤال عام.",
+           "Hi! I am Sabouna AI 🔴 Ask me about the lab or the live CPU state, or any general question.");
+}
+/* ---------- Wiring ---------- */
+function init(){
+  /* labels for/id for any field not already associated */
+  document.querySelectorAll("label").forEach(function(lab){
+    if(lab.getAttribute("for"))return;
+    var n=lab.nextElementSibling;
+    while(n&&!/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName))n=n.nextElementSibling;
+    if(n&&n.id)lab.setAttribute("for",n.id);
+  });
+  ensureHeadingIcons();
+  /* dirty-code indicator + default-example notes on fields */
+  var dn=el("p","","default-note");dn.id="dirtyNote";
+  $("asmCode").parentNode.insertBefore(dn,$("asmCode").nextSibling);
+  [["cAddrs","cache"],["pipeCode","pipe"],["brSeq","branch"]].forEach(function(pair){
+    var note=el("p","","default-note");note.setAttribute("data-kind",pair[1]);
+    $(pair[0]).parentNode.insertBefore(note,$(pair[0]).nextSibling);
+  });
+  $("asmCode").value=SAMPLES.fib;
+  $("asmCode").addEventListener("input",function(){
+    S.codeDirty=this.value!==S.assembledCode;updateDirtyNote();renderDash();});
+  $("sampleSel").addEventListener("change",function(){
+    $("asmCode").value=SAMPLES[this.value];
+    doAssemble(false,"sample");
+  });
+  $("assembleBtn").addEventListener("click",function(){doAssemble();});
+  $("stepBtn").addEventListener("click",function(){stopRun();stepPhase();});
+  $("runBtn").addEventListener("click",toggleRun);
+  $("resetBtn").addEventListener("click",function(){stopRun();doAssemble(false,"reset");});
+  $("speed").addEventListener("input",function(){$("speedOut").textContent=this.value+" /s";});
+  $("memShow").addEventListener("click",renderMem);
+  $("freqMHz").addEventListener("change",function(){
+    var warns=[],v=clampWarn(parseFloat(this.value),1,10000,"التردد","Frequency",warns);
+    this.value=v;
+    if(warns.length)logEvent(warns[0][0]+" MHz",warns[0][1]+" MHz");
+    renderDash();});
+  $("freqMHz").addEventListener("input",renderDash);
+  /* stale marking on edits */
+  ["cLines","cBlock","cAssoc","cPolicy","cSeed","cHitTime","cMissPen","cAddrs","cGenKind","cCount"].forEach(function(id){
+    $(id).addEventListener("input",function(){markStale("cache");renderCache();renderDash();});
+    $(id).addEventListener("change",function(){markStale("cache");renderCache();renderDash();});
+  });
+  $("pipeCode").addEventListener("input",function(){markStale("pipe");renderPipeline();renderDash();});
+  $("brSeq").addEventListener("input",function(){markStale("branch");renderBranch();renderDash();});
+  ["expr1","expr2"].forEach(function(id){
+    $(id).addEventListener("input",function(){markStale("logic");renderLogic();});});
+  ["convIn","convBase","convBits"].forEach(function(id){
+    $(id).addEventListener("input",function(){
+      if($("convOut").children.length)setMsgL("convMsg","المدخلات تغيّرت — النتيجة قديمة، حوّل من جديد.",
+        "Inputs changed — result is stale, convert again.","warn-t");});});
+  $("ieeeIn").addEventListener("input",function(){
+    if($("ieeeOut").children.length)setMsgL("ieeeMsg","المدخلات تغيّرت — النتيجة قديمة، فكّك من جديد.",
+      "Inputs changed — result is stale, decode again.","warn-t");});
+  $("cRunList").addEventListener("click",function(){
+    var p=parseAddrList($("cAddrs").value),warnAr="",warnEn="";
+    if(p.bad.length){warnAr+="عناوين غير صالحة تجاهلتها: "+p.bad.join(", ")+". ";
+      warnEn+="Invalid addresses ignored: "+p.bad.join(", ")+". ";}
+    if(p.truncated){warnAr+="قُصّت القائمة عند 5000 عنوان ("+p.truncated+" زائد). ";
+      warnEn+="List truncated at 5000 addresses ("+p.truncated+" extra). ";}
+    runCache(p.addrs,"عناوين المستخدم","user addresses",{warnAr:warnAr,warnEn:warnEn});
+  });
+  $("cRunTrace").addEventListener("click",function(){
+    if(!S.cpu.memTrace.length){S.cache=null;renderCache();
+      setMsgL("cMsg","لا وصولات ذاكرة بعد — نفّذ برنامج المعالج أولاً (LOAD/STORE/مكدس).",
+        "No memory accesses yet — run the CPU program first (LOAD/STORE/stack).","err");
+      logEvent("فشل كاش المعالج: لا وصولات بعد","CPU cache failed: no accesses yet");return;}
+    runCache(S.cpu.memTrace.slice(),
+      "وصولات برنامج المعالج الحقيقية (بيانات/مكدس فقط بدون جلب تعليمات)",
+      "real CPU program accesses (data/stack only, no instruction fetch)");
+  });
+  $("cRunGen").addEventListener("click",function(){
+    var kind=$("cGenKind").value,warns=[];
+    var count=Math.round(clampWarn(parseFloat($("cCount").value),1,5000,"عدد العناوين","Address count",warns));
+    $("cCount").value=count;
+    var seed=parseInt($("cSeed").value,10)||0;
+    runCache(genCachePattern(kind,count,seed),
+      "نمط اصطناعي موسوم ("+kind+"، بذرة "+seed+")",
+      "labeled synthetic pattern ("+kind+", seed "+seed+")",
+      {warnAr:warns.map(function(w){return w[0];}).join(" "),warnEn:warns.map(function(w){return w[1];}).join(" ")});
+  });
+  $("pipeRun").addEventListener("click",function(){runPipeline();});
+  $("pipeFwd").addEventListener("change",function(){runPipeline({keepDefault:true});});
+  $("pipeFromCpu").addEventListener("click",function(){
+    $("pipeCode").value=$("asmCode").value;runPipeline();});
+  $("brRun").addEventListener("click",function(){
+    var p=parseBranchSeq($("brSeq").value),warnAr="",warnEn="";
+    if(p.bad){warnAr+="تجاهلت "+p.bad+" حرفاً غير صالح. ";warnEn+="Ignored "+p.bad+" invalid character(s). ";}
+    if(p.truncated){warnAr+="قُصّت السلسلة عند 2000 تفرع ("+p.truncated+" زائد). ";
+      warnEn+="Sequence truncated at 2000 branches ("+p.truncated+" extra). ";}
+    runBranch(p.seq,"سلسلة المستخدم (PC ثابت)","user sequence (fixed PC)",{warnAr:warnAr,warnEn:warnEn});
+  });
+  $("brFromCpu").addEventListener("click",function(){
+    if(!S.cpu.branchTrace.length){S.branch=null;renderBranch();
+      setMsgL("brMsg","لا تفرعات بعد — نفّذ برنامجاً فيه JZ/JNZ/JMP أولاً.",
+        "No branches yet — run a program with JZ/JNZ/JMP first.","err");
+      logEvent("فشل استيراد التفرع: لا تفرعات بعد","Branch import failed: no branches yet");return;}
+    var seq=S.cpu.branchTrace.slice();
+    $("brSeq").value=seq.map(function(b){return b.taken?"T":"N";}).join("");
+    runBranch(seq,"تفرعات تنفيذ المعالج الحقيقية (PC حقيقي)","real CPU execution branches (real PC)");
+  });
+  $("brGen").addEventListener("click",function(){
+    var kind=$("brGenKind").value,warns=[];
+    var count=Math.round(clampWarn(parseFloat($("brCount").value),4,2000,"عدد التفرعات","Branch count",warns));
+    $("brCount").value=count;
+    var seed=parseInt($("brSeed").value,10)||0;
+    var seq=genBranchSeq(kind,count,seed);
+    $("brSeq").value=seq.map(function(b){return b.taken?"T":"N";}).join("");
+    runBranch(seq,"سلسلة اصطناعية موسومة ("+kind+"، بذرة "+seed+"، PC ثابت)",
+      "labeled synthetic sequence ("+kind+", seed "+seed+", fixed PC)",
+      {warnAr:warns.map(function(w){return w[0];}).join(" "),warnEn:warns.map(function(w){return w[1];}).join(" ")});
+  });
+  $("logicRun").addEventListener("click",runLogic);
+  $("gateSel").addEventListener("change",renderGate);
+  $("gateA").addEventListener("click",function(){gateState.a^=1;renderGate();});
+  $("gateB").addEventListener("click",function(){gateState.b^=1;renderGate();});
+  $("convRun").addEventListener("click",runConv);
+  $("ieeeRun").addEventListener("click",runIeee);
+  $("amdF").addEventListener("input",renderAmdahl);
+  $("amdS").addEventListener("input",renderAmdahl);
+  $("expTrace").addEventListener("click",function(){
+    if(!S.cpu.trace.length){
+      setMsgL("asmMsg","لا تتبع تنفيذ للتصدير — نفّذ تعليمات أولاً، لم يُنشأ ملف.",
+        "No execution trace to export — execute instructions first; no file created.","warn-t");
+      logEvent("تصدير تتبع فارغ: لم يُنشأ ملف","Empty trace export: no file created");return;}
+    var rows=[["source","cpu execution trace"],["pc","instruction","word_hex","note","cycles_total"]];
+    S.cpu.trace.forEach(function(r){rows.push([r.pc,r.mn,hex(r.word),r.note,r.cycles]);});
+    download("lab05-execution-trace.csv",toCsv(rows),"text/csv;charset=utf-8");
+    logEvent("صُدّر تتبع التنفيذ CSV ("+S.cpu.trace.length+" صف)","Exported execution trace CSV ("+S.cpu.trace.length+" rows)");
+  });
+  $("expCache").addEventListener("click",function(){
+    if(!S.cache){setMsgL("cMsg","شغّل الكاش أولاً — لم يُنشأ ملف.","Run the cache first — no file created.","err");
+      logEvent("تصدير كاش فارغ: لم يُنشأ ملف","Empty cache export: no file created");return;}
+    var rows=[["source",S.cacheSrc+(S.stale.cache?" (stale)":"")+(S.isDefault.cache?" (default example)":"")],
+      ["config",JSON.stringify(S.cacheCfgUsed)],
+      ["addr","tag","index","offset","result","evicted_tag"]];
+    S.cache.log.forEach(function(r){rows.push([r.addr,r.tag,r.index,r.offset,r.hit?"HIT":"MISS",r.evictedTag==null?"":r.evictedTag]);});
+    download("lab05-cache.csv",toCsv(rows),"text/csv;charset=utf-8");
+    logEvent("صُدّرت نتائج الكاش CSV (المصدر: "+S.cacheSrcAr+")","Exported cache CSV (source: "+S.cacheSrc+")");
+  });
+  $("expBranch").addEventListener("click",function(){
+    if(!S.branch){setMsgL("brMsg","شغّل المتنبئات أولاً — لم يُنشأ ملف.","Run the predictors first — no file created.","err");
+      logEvent("تصدير متنبئ فارغ: لم يُنشأ ملف","Empty predictor export: no file created");return;}
+    var rows=[["source",S.branchSrc+(S.stale.branch?" (stale)":"")+(S.isDefault.branch?" (default example)":"")],
+      ["predictor","correct","total","accuracy"]];
+    S.branch.forEach(function(b){rows.push([b.name,b.correct,b.total,b.acc.toFixed(4)]);});
+    download("lab05-branch-predictors.csv",toCsv(rows),"text/csv;charset=utf-8");
+    logEvent("صُدّرت نتائج المتنبئ CSV (المصدر: "+S.branchSrcAr+")","Exported predictor CSV (source: "+S.branchSrc+")");
+  });
+  $("expAll").addEventListener("click",function(){
+    function pipeJson(p){return p?{totalCycles:p.totalCycles,stalls:p.stalls,flushes:p.flushes,
+      cpi:p.cpi,forwarding:p.forwarding,rows:p.rows}:null;}
+    var data={lab:"LAB 05 Computer Architecture Simulator",developer:"Developer Mortada / المطور مرتضى",
+      exportedAt:new Date().toISOString(),
+      cpu:{pc:S.cpu.pc,sp:S.cpu.sp,cycles:S.cpu.cycles,instructions:S.cpu.instrs,
+        cpi:S.cpu.instrs?S.cpu.cycles/S.cpu.instrs:null,regs:S.cpu.regs,flags:S.cpu.flags,
+        codeEdited:S.codeDirty,limitReached:S.limitReached,
+        trace:S.cpu.trace,memTrace:S.cpu.memTrace,branchTrace:S.cpu.branchTrace},
+      cache:S.cache?{hits:S.cache.hits,misses:S.cache.misses,hitRate:S.cache.hitRate,amatCycles:S.cache.amat,
+        source:S.cacheSrc,stale:S.stale.cache,defaultExample:S.isDefault.cache,
+        config:S.cacheCfgUsed,log:S.cache.log}:null,
+      pipeline:S.pipe?Object.assign(pipeJson(S.pipe),
+        {stale:S.stale.pipe,defaultExample:S.isDefault.pipe,comparison:pipeJson(S.pipeAlt)}):null,
+      branch:S.branch?{source:S.branchSrc,stale:S.stale.branch,defaultExample:S.isDefault.branch,
+        predictors:S.branch.map(function(b){return{name:b.name,correct:b.correct,total:b.total,accuracy:b.acc};})}:null};
+    download("lab05-results.json",JSON.stringify(data,null,2),"application/json;charset=utf-8");
+    logEvent("صُدّرت كل النتائج JSON","Exported all results as JSON");
+  });
+  $("langBtn").addEventListener("click",function(){lang=lang==="ar"?"en":"ar";applyLang();
+    logEvent("بُدّلت اللغة","Language switched");});
+  /* Sabouna panel + eyes */
+  function setPanel(open){
+    var p=$("panel");p.classList.toggle("open",open);
+    $("fab").setAttribute("aria-expanded",open?"true":"false");
+    if(open){
+      if(!$("msgs").children.length)addMsg(greetingText(),"bot");
+      $("qin").focus();
+    }else $("fab").focus();
+  }
+  $("fab").addEventListener("click",function(){
+    setPanel(!$("panel").classList.contains("open"));});
+  $("panelClose").addEventListener("click",function(){setPanel(false);});
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&$("panel").classList.contains("open"))setPanel(false);});
+  $("ask").addEventListener("submit",function(e){e.preventDefault();askSabouna($("qin").value);});
+  function moveEyes(x,y){
+    var fab=$("fab"),r=fab.getBoundingClientRect();
+    var cx=r.left+r.width/2,cy=r.top+r.height/2;
+    var dx=x-cx,dy=y-cy,dist=Math.max(1,Math.hypot(dx,dy)),m=Math.min(4,dist/40);
+    document.querySelectorAll("#fab .pupil").forEach(function(p){
+      p.style.transform="translate("+(dx/dist*m)+"px,"+(dy/dist*m)+"px)";});
+  }
+  var eyeRaf=0,eyeXY=null;
+  function queueEyes(x,y){eyeXY=[x,y];
+    if(eyeRaf)return;
+    eyeRaf=requestAnimationFrame(function(){eyeRaf=0;if(eyeXY)moveEyes(eyeXY[0],eyeXY[1]);});}
+  document.addEventListener("pointermove",function(e){queueEyes(e.clientX,e.clientY);},{passive:true});
+  document.addEventListener("touchmove",function(e){if(e.touches[0])queueEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+  applyLang();
+  doAssemble();
+  runCache(parseAddrList($("cAddrs").value).addrs,
+    "عناوين افتراضية قابلة للتحرير","editable default addresses",{isDefault:true});
+  runPipeline({isDefault:true});
+  runBranch(parseBranchSeq($("brSeq").value).seq,
+    "سلسلة افتراضية قابلة للتحرير","editable default sequence",{isDefault:true});
+  runLogic();runConv();runIeee();
+  logEvent("فُتح LAB 05 — محاكي معمارية الحاسوب (النتائج الأولى أمثلة افتراضية قابلة للتحرير)",
+           "LAB 05 opened — Computer Architecture Simulator (initial results are editable default examples)");
+}
+if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",init);
+</script>
+
+<script>
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — مشهد بطل حي + جسيمات أمامية ===== */
+(function(){
+"use strict";
+var THEME="circuit",CAP="LIVE CIRCUIT · REAL-TIME MOTION";
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var COL=["#34ffb2","#38e1ff","#8a7dff","#ff5ea8","#ffd166"];
+function mkScene(){
+  var host=document.querySelector("header.hero, .hero, header, nav")||document.querySelector(".wrap,main,.container")||document.body;
+  var d=document.createElement("div");d.className="mz-scene";d.setAttribute("aria-hidden","true");
+  d.innerHTML='<canvas></canvas><div class="mz-cap">'+CAP+'</div>';
+  if(host===document.body||host.classList.contains("wrap")||host.tagName==="MAIN"){host.insertBefore(d,host.firstChild);}
+  else if(host.parentNode){host.parentNode.insertBefore(d,host.nextSibling);}
+  return d.querySelector("canvas");
+}
+var cv=mkScene(),ctx=cv.getContext("2d"),W=0,H=0,t=0,raf=0,running=true;
+var pc=document.createElement("canvas");pc.className="mz-particles";pc.setAttribute("aria-hidden","true");
+document.body.appendChild(pc);var px=pc.getContext("2d"),parts=[];
+function resize(){
+  var r=(cv.parentNode||cv).getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(r.width,50);H=Math.max(r.height,50);
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  pc.width=innerWidth;pc.height=innerHeight;
+  var n=Math.min(46,Math.max(20,Math.round(innerWidth/28)));parts=[];
+  for(var i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:1+Math.random()*2.2,s:.25+Math.random()*.7,c:COL[i%COL.length],p:Math.random()*6.28});
+}
+function glow(x,y,r,c){var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+function orbitScene(cx,cy,R){
+  glow(cx,cy,R*1.15,"rgba(56,225,255,.30)");
+  var g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);
+  g.addColorStop(0,"#7df3ff");g.addColorStop(.55,"#1d7fd6");g.addColorStop(1,"#062a5e");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+  ctx.strokeStyle="rgba(190,245,255,.55)";ctx.lineWidth=1;
+  for(var i=-2;i<=2;i++){ctx.beginPath();ctx.ellipse(cx,cy,R*Math.abs(Math.cos(t*.5+i*.63))+.01,R,0,0,6.283);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cy+i*R*.36,R*Math.cos(i*.36),R*.16,0,0,6.283);ctx.stroke();}
+  for(var k=0;k<4;k++){var rx=R*(1.45+k*.34),ry=rx*.42,tilt=-.42+k*.2;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.75;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<3;s++){var a=t*(.55-k*.08)+s*2.09+k,sx=Math.cos(a)*rx,sy=Math.sin(a)*ry;
+      ctx.strokeStyle=COL[k];ctx.setLineDash([4,7]);ctx.lineDashOffset=-t*36;ctx.globalAlpha=.65;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sx,sy);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      glow(sx,sy,17,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sx,sy,3.4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  var pr=(t*46)%(R*1.9);ctx.strokeStyle="rgba(52,255,178,"+(0.75*(1-pr/(R*1.9)))+")";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,R+pr,0,6.283);ctx.stroke();
+}
+function networkScene(cx,cy,R){
+  var N=11,nodes=[];
+  for(var i=0;i<N;i++){var a=t*.22+i*(6.283/N),rr=R*(1.25+((i*37)%10)/16);
+    nodes.push({x:cx+Math.cos(a)*rr*1.55,y:cy+Math.sin(a)*rr*.72,c:COL[i%COL.length]});}
+  glow(cx,cy,R*1.5,"rgba(138,125,255,.34)");
+  nodes.forEach(function(n,i){
+    ctx.strokeStyle="rgba(56,225,255,.4)";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(n.x,n.y);ctx.stroke();
+    var m=nodes[(i+1)%N];ctx.strokeStyle="rgba(138,125,255,.30)";
+    ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke();
+    var p=((t*.35)+(i*.17))%1;glow(cx+(n.x-cx)*p,cy+(n.y-cy)*p,13,n.c);
+    glow(n.x,n.y,24,n.c);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(n.x,n.y,4,0,6.283);ctx.fill();});
+  glow(cx,cy,44,"rgba(52,255,178,.8)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(cx,cy,11+Math.sin(t*3)*2,0,6.283);ctx.fill();
+}
+function waveScene(cx,cy,R){
+  for(var k=0;k<5;k++){ctx.strokeStyle=COL[k];ctx.lineWidth=2.6-k*.3;ctx.globalAlpha=.95-k*.13;
+    ctx.shadowColor=COL[k];ctx.shadowBlur=13;ctx.beginPath();
+    for(var x=0;x<=W;x+=5){var y=cy+Math.sin(x*.016+t*(1.6+k*.35)+k*1.25)*(26+k*13)*Math.sin(x/W*Math.PI);
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;}
+  for(var i=0;i<26;i++){var bx=(i/25)*W,bh=Math.abs(Math.sin(t*2.4+i*1.7))*(34+((i*53)%46));
+    ctx.fillStyle=COL[i%COL.length];ctx.globalAlpha=.5;
+    ctx.fillRect(bx-3,H-34-bh,6,bh);ctx.globalAlpha=1;}
+}
+function atomScene(cx,cy,R){
+  glow(cx,cy,R*1.4,"rgba(255,94,168,.30)");
+  for(var k=0;k<4;k++){ctx.save();ctx.translate(cx,cy);ctx.rotate(k*Math.PI/4+t*.14);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.8;ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.ellipse(0,0,R*1.9,R*.68,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<2;s++){var a=t*(1.1+k*.22)+s*Math.PI,ex=Math.cos(a)*R*1.9,ey=Math.sin(a)*R*.68;
+      glow(ex,ey,19,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex,ey,4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  glow(cx,cy,52,"rgba(255,209,102,.85)");ctx.fillStyle="#fff7e0";
+  ctx.beginPath();ctx.arc(cx,cy,16+Math.sin(t*3.4)*3,0,6.283);ctx.fill();
+}
+function circuitScene(cx,cy,R){
+  ctx.lineWidth=2;
+  for(var i=0;i<14;i++){var y=24+i*((H-48)/13),x0=(i%3)*70+16;
+    ctx.strokeStyle=COL[i%COL.length];ctx.globalAlpha=.55;ctx.beginPath();
+    ctx.moveTo(x0,y);ctx.lineTo(cx-R+((i*67)%90),y);ctx.lineTo(cx-R+((i*67)%90),cy+((i%5)-2)*26);
+    ctx.lineTo(cx,cy+((i%5)-2)*26);ctx.stroke();ctx.globalAlpha=1;
+    var p=((t*.5)+(i*.13))%1;glow(x0+(cx-x0)*p,y,12,COL[i%COL.length]);}
+  for(var i2=0;i2<14;i2++){var y2=24+i2*((H-48)/13),x1=W-16-(i2%3)*70;
+    ctx.strokeStyle=COL[(i2+2)%COL.length];ctx.globalAlpha=.55;ctx.beginPath();
+    ctx.moveTo(x1,y2);ctx.lineTo(cx+R-((i2*53)%90),y2);ctx.lineTo(cx+R-((i2*53)%90),cy+((i2%5)-2)*26);
+    ctx.lineTo(cx,cy+((i2%5)-2)*26);ctx.stroke();ctx.globalAlpha=1;
+    var p2=((t*.5)+(i2*.17))%1;glow(x1+(cx-x1)*p2,y2,12,COL[(i2+2)%COL.length]);}
+  var s=R*1.05;ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle="rgba(8,24,48,.92)";ctx.strokeStyle="#38e1ff";ctx.lineWidth=2.4;
+  ctx.shadowColor="#38e1ff";ctx.shadowBlur=26;
+  ctx.beginPath();ctx.roundRect(-s/2,-s/2,s,s,16);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(52,255,178,.85)";
+  for(var j=0;j<6;j++){var o=-s/2+12+j*(s-24)/5;
+    ctx.beginPath();ctx.moveTo(o,-s/2);ctx.lineTo(o,-s/2-20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(o,s/2);ctx.lineTo(o,s/2+20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-s/2,o);ctx.lineTo(-s/2-20,o);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(s/2,o);ctx.lineTo(s/2+20,o);ctx.stroke();}
+  glow(0,0,s*.62,"rgba(52,255,178,.55)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(0,0,13+Math.sin(t*3.2)*3,0,6.283);ctx.fill();ctx.restore();
+}
+function codeScene(cx,cy,R){
+  ctx.font="700 17px monospace";ctx.textAlign="center";
+  var glyphs="01<>{}[]();=+-*/#@$%";
+  for(var i=0;i<Math.floor(W/34);i++){var x=20+i*34,sp=44+((i*71)%70),off=(t*sp+i*97)%(H+160);
+    for(var j=0;j<7;j++){var y=off-j*24;if(y<8||y>H-8)continue;
+      ctx.fillStyle=COL[(i+j)%COL.length];ctx.globalAlpha=1-j*.13;
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=j===0?14:0;
+      ctx.fillText(glyphs[(i*7+j+Math.floor(t*2))%glyphs.length],x,y);}}
+  ctx.shadowBlur=0;ctx.globalAlpha=1;glow(cx,cy,R*1.2,"rgba(52,255,178,.26)");
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var cx=W/2,cy=H/2-8,R=Math.min(W,H)*.27;
+  ({orbit:orbitScene,network:networkScene,wave:waveScene,atom:atomScene,
+    circuit:circuitScene,code:codeScene}[THEME]||networkScene)(cx,cy,R);
+  px.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(function(p){p.y-=p.s;p.x+=Math.sin(t*1.4+p.p)*.35;
+    if(p.y<-6){p.y=innerHeight+6;p.x=Math.random()*innerWidth;}
+    px.globalAlpha=.55+.45*Math.sin(t*2.6+p.p);px.fillStyle=p.c;
+    px.shadowColor=p.c;px.shadowBlur=9;
+    px.beginPath();px.arc(p.x,p.y,p.r,0,6.283);px.fill();});
+  px.globalAlpha=1;px.shadowBlur=0;
+}
+function loop(){raf=0;if(!running||document.hidden)return;t+=.016;draw();raf=requestAnimationFrame(loop);}
+function startLoop(){if(reduced||running)return;running=true;if(!raf)raf=requestAnimationFrame(loop);}
+resize();addEventListener("resize",function(){resize();if(reduced)draw();});
+running=false;
+if(reduced){t=1.2;draw();}
+else{startLoop();
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden){running=false;if(raf)cancelAnimationFrame(raf);raf=0;}
+    else startLoop();});}
+})();
+</script>
+
+</body>
+</html>
