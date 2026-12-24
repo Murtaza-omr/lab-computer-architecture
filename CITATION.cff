@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "LAB 05 — Computer Architecture Simulator (محاكي معمارية الحاسوب)"
+abstract: "Interactive bilingual university lab in MURTAZA ENGINEERING & TECHNOLOGY LABS (Computer Engineering), by Developer Mortada. Live: https://murtaza-omr.github.io/lab-computer-architecture/"
+type: software
+authors:
+  - name: "Mortada"
+    alias: "Developer Mortada / المطور مرتضى"
+version: "1.0.0"
+date-released: "2026-12-24"
+url: "https://murtaza-omr.github.io/lab-computer-architecture/"
+repository-code: "https://github.com/Murtaza-omr/lab-computer-architecture"
+license: MIT
+keywords:
+  - "MURTAZA ENGINEERING & TECHNOLOGY LABS"
+  - "university lab"
+  - "education"
+  - "bilingual"
